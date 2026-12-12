@@ -1855,7 +1855,7 @@ window.FRTINFO = {
       "name": "CMMG Dissent platform",
       "status": "released",
       "added": "2026-01-10",
-      "type": ["rifle"],
+      "type": ["rifle", "pcc"],
       "caliber": ["5.56/.223", "300BLK", "5.7×28", ".45ACP", "9mm", ".308", "6.5 Creedmore", "8.6BLK"],
       "items": [
         {
@@ -2182,7 +2182,6 @@ window.FRTINFO = {
       "name": "HK SP7 | Tommybuilt T7/NT7",
       "status": "dev",
       "added": "2026-08-10",
-      "caliber": ["4.6mm"],
       "items": [
         {
           "text": "3 position FRT in development by Dark Star Defense.",
