@@ -2220,6 +2220,8 @@ window.FRTINFO = {
       "name": "Pistollo 77",
       "status": "dev",
       "added": "2026-10-07",
+      "type": ["pcc"],
+      "caliber": ["9mm"],
       "items": [
         {
           "text": "FRT in development for the Pistollo 77 by jcjr1004 on reddit.com, 3 position lever in development.",
