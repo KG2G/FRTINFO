@@ -671,7 +671,7 @@ window.FRTINFO = {
           "text": "Advanced Reset Tech is working on a 2-position, selectable option",
           "note": true,
           "links": [
-            {"kind": "video", "label": "Show Footage", "url": "https://kg2g.github.io/FRTINFO/Footage/advancedresettechselectglockfrt.mp4"}
+            {"kind": "video", "label": "Show Footage", "url": "https://kg2g.github.io/FRTINFO/Footage/GlockselectableART.mp4"}
           ]
         }
       ]
