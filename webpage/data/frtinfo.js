@@ -19,6 +19,7 @@
  *         "links": [
  *           {"kind": "youtube", "label": "Show Footage", "url": "https://youtu.be/..."},
  *           {"kind": "video",   "label": "Show Footage", "url": "https://kg2g.github.io/FRTINFO/Footage/file.mp4"},
+ *           {"kind": "image",   "label": "Show Image",   "url": "https://kg2g.github.io/FRTINFO/Images/file.jpg"},
  *           {"kind": "videolink", "label": "Show Footage", "url": "https://..."},  <- video on another site
  *           {"kind": "link",    "label": "Show Product Link", "url": "https://..."},
  *           {"kind": "vendors", "label": "Recommended Vendors", "vendors": [
@@ -1446,7 +1447,7 @@ window.FRTINFO = {
       "status": "released",
       "added": "2026-01-30",
       "type": ["pcc"],
-      "caliber": ["9mm", "10mm", ".45ACP", ".40"],
+      "caliber": ["9mm", "10mm", ".45 ACP", ".40"],
       "items": [
         {
           "text": "Allows for Super Safety/Atrius/ARC Fire. This requires a cut in the upper, a trip and a <a href=\"https://lingleindustries.com/products/grand-power-stribog/\">Lingle lower</a>. There are services available for this work to be done as well as printable trips and instructions for the cut yourself.",
@@ -1856,7 +1857,7 @@ window.FRTINFO = {
       "status": "released",
       "added": "2026-01-10",
       "type": ["rifle", "pcc"],
-      "caliber": ["5.56/.223", "300BLK", "5.7×28", ".45ACP", "9mm", ".308", "6.5 Creedmore", "8.6BLK"],
+      "caliber": ["5.56/.223", ".300 BLK", "5.7x28", ".45 ACP", "9mm", ".308", "6.5 CM", "8.6 BLK"],
       "items": [
         {
           "text": "Slip trip kit available by ASDesigns.",

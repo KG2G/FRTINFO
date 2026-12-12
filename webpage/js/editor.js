@@ -16,6 +16,7 @@
   const KINDS = {
     youtube: { label: "YouTube footage", def: "Show Footage", ph: "https://youtu.be/…" },
     video:   { label: "Video file",      def: "Show Footage", ph: "file name in Footage/, e.g. GlockFRT.mp4 — or a full https:// link" },
+    image:   { label: "Image",           def: "Show Image",   ph: "file name in Images/, e.g. ar15-lower.jpg — or a full https:// link" },
     videolink: { label: "Video link (other site)", def: "Show Footage", ph: "https://… (Instagram, X, Rumble, Vimeo, TikTok…)" },
     link:    { label: "Product link",    def: "Show Product Link", ph: "https://…" },
     vendors: { label: "Vendor list",     def: "Recommended Vendors" },
@@ -56,6 +57,7 @@
  *         "links": [
  *           {"kind": "youtube", "label": "Show Footage", "url": "https://youtu.be/..."},
  *           {"kind": "video",   "label": "Show Footage", "url": "https://kg2g.github.io/FRTINFO/Footage/file.mp4"},
+ *           {"kind": "image",   "label": "Show Image",   "url": "https://kg2g.github.io/FRTINFO/Images/file.jpg"},
  *           {"kind": "videolink", "label": "Show Footage", "url": "https://..."},  <- video on another site
  *           {"kind": "link",    "label": "Show Product Link", "url": "https://..."},
  *           {"kind": "vendors", "label": "Recommended Vendors", "vendors": [
@@ -200,6 +202,8 @@
           out.push(/\.(mp4|webm|mov)(\?|$)/i.test(l.url)
             ? `Bullet ${where}: that's a direct video file, not YouTube; use "Video file" so it plays on the page.`
             : `Bullet ${where}: that isn't a YouTube link; use "Video link (other site)" instead.`);
+        } else if (l.kind === "image" && !/\.(jpe?g|png|webp|gif|avif)(\?|$)/i.test(l.url)) {
+          out.push(`Bullet ${where}: an image link should end in .jpg, .png or .webp (a direct link to the picture).`);
         } else if (l.kind === "video" && !/\.(mp4|webm|mov)(\?|$)/i.test(l.url)) {
           out.push(`Bullet ${where}: a video file link should end in .mp4; for a video on another website use "Video link (other site)".`);
         }
@@ -256,6 +260,26 @@
     });
     data.platforms.forEach(p => walk(p.items));
     return Object.entries(counts).sort((a, b) => b[1] - a[1])[0]?.[0] || "";
+  };
+
+  // The site's folders, e.g. https://kg2g.github.io/FRTINFO/ + Footage/ or Images/.
+  const imagesBase = () => footageBase().replace(/Footage\/$/i, "Images/");
+  // GitHub repository (owner/name) for the upload buttons: from this page's address on
+  // github.io, otherwise from the site address the existing footage links use.
+  const repoPath = () => {
+    if (location.hostname.endsWith(".github.io")) {
+      return `${location.hostname.split(".")[0]}/${location.pathname.split("/").filter(Boolean)[0]}`;
+    }
+    const m = /^https:\/\/([^./]+)\.github\.io\/([^/]+)\//i.exec(footageBase());
+    return m ? `${m[1]}/${m[2]}` : "";
+  };
+  const setUploadLinks = () => {
+    const repo = repoPath();
+    [["up-footage", "Footage"], ["up-images", "Images"]].forEach(([id, dir]) => {
+      const a = $(id);
+      a.hidden = !repo;
+      if (repo) a.href = `https://github.com/${repo}/upload/main/${dir}`;
+    });
   };
 
   const allCalibers = () => [...new Set(data.platforms.flatMap(p => p.caliber || []))].sort((a, b) => a.localeCompare(b, undefined, { numeric: true }));
@@ -411,11 +435,29 @@
   // Video file: a bare file name becomes the full Footage link when you leave the box.
   $("form").addEventListener("change", e => {
     const t = e.target;
+    if (t.dataset.f === "caliber" && current) {
+      // Match spellings already used elsewhere (".45ACP" -> ".45 ACP", "300BLK" -> ".300 BLK", "5.7×28" -> "5.7x28").
+      const key = c => c.toLowerCase().replace(/×/g, "x").replace(/creedmo+re?|creedmoor/g, "cm").replace(/blackout/g, "blk").replace(/[\s.]/g, "");
+      const known = new Map(data.platforms.filter(p => p !== current).flatMap(p => p.caliber || []).map(c => [key(c), c]));
+      const fixed = [...new Set(current.caliber.map(c => known.get(key(c)) || c))];
+      if (fixed.join() !== current.caliber.join()) {
+        current.caliber = fixed;
+        t.value = fixed.join(", ");
+        changed();
+        toast("Matched caliber spelling to the existing list.");
+      }
+      return;
+    }
     if (t.dataset.l !== "url") return;
     const it = itemAt(t.closest(".item").dataset.path);
     const l = it.links[Number(t.closest(".link").dataset.j)];
     if (l.kind === "video" && l.url && !/^https?:\/\//i.test(l.url) && footageBase()) {
       l.url = footageBase() + l.url.replace(/^\/+/, "").replace(/^Footage\//i, "");
+      t.value = l.url;
+      changed();
+    }
+    if (l.kind === "image" && l.url && !/^https?:\/\//i.test(l.url) && imagesBase()) {
+      l.url = imagesBase() + l.url.replace(/^\/+/, "").replace(/^Images\//i, "");
       t.value = l.url;
       changed();
     }
@@ -624,6 +666,7 @@
       start(base, baseText);
     }
   }
+  setUploadLinks();
   setPreview(previewOn);
   requestAnimationFrame(() => document.documentElement.classList.remove("preload"));
 })();

@@ -108,7 +108,7 @@
     return clean(doc.body.firstChild);
   };
 
-  const LINK_TYPES = { youtube: "youtube", video: "video/mp4", videolink: "videolink", link: "external", vendors: "linklist" };
+  const LINK_TYPES = { youtube: "youtube", video: "video/mp4", videolink: "videolink", image: "image", link: "external", vendors: "linklist" };
   const buttonsHtml = (links, title) => {
     const ok = (links || []).filter(l => LINK_TYPES[l.kind]);
     return ok.map(l => {
@@ -468,7 +468,7 @@
   /* ======================================================================
    * 6. Media / link toggles (same pairing rules as the main page)
    * ==================================================================== */
-  const iconFor = type => (type === "linklist" ? "🛒" : type === "external" ? "🔗" : "▶");
+  const iconFor = type => (type === "linklist" ? "🛒" : type === "external" ? "🔗" : type === "image" ? "🖼" : "▶");
 
   document.querySelectorAll("li").forEach(li => {
     const buttons = [...li.querySelectorAll(".video-toggle")].filter(b => b.closest("li") === li);
@@ -502,7 +502,9 @@
           if (m) src = `https://www.youtube-nocookie.com/embed/${m[1]}`;
         }
 
-        if (type === "videolink") {
+        if (type === "image") {
+          box.innerHTML = `<a class="image-wrap" href="${esc(src)}" target="_blank" rel="noopener" title="Open full size"><img src="${esc(src)}" alt="${title}"></a>`;
+        } else if (type === "videolink") {
           // Footage hosted elsewhere (Instagram, X, Rumble, Vimeo...): most of those sites block embedding, so link out.
           box.innerHTML = `<ul class="link-list"><li><a href="${esc(src)}" target="_blank" rel="noopener">▶ Watch on ${esc(host(src))} ↗<span class="url">${esc(src)}</span></a></li></ul>`;
         } else if (type === "external") {

@@ -191,3 +191,5 @@ kbd { font: 0.8em ui-monospace, monospace; padding: 1px 5px; border: 1px solid v
   .ed-list { border-right: 0; border-bottom: 1px solid var(--border); max-height: 40vh; }
 }
 .ed-form input.item-date { padding: 1px 6px; font-size: 0.78rem; }
+a.ed-btn { display: inline-flex; align-items: center; text-decoration: none; }
+a.ed-btn[hidden] { display: none; }
