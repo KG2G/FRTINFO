@@ -287,6 +287,17 @@ window.FRTINFO = {
             {"text": "Three position with traditional lever selector"}
           ]
         },
+        {
+          "text": "Franklin Armory FAST Trigger",
+          "links": [
+            {"kind": "link", "label": "Show Product Link", "url": "https://franklinarmory.com/shop/triggers/franklin-armory-fast-trigger/"},
+            {"kind": "youtube", "label": "Show Footage", "url": "https://www.youtube.com/watch?v=TAK8Ti7bNfI"}
+          ],
+          "items": [
+            {"text": "Three position with traditional lever selector"},
+            {"text": "Requires full auto/M16 profile BCG"}
+          ]
+        },
         {"text": "Many .223/5.56 set ups would need a H2/3 buffer to prevent bolt bounce"},
         {"text": "AR9 builds should refer to <a href=\"https://blowback9.wordpress.com/\">Blowback9</a> for more information."},
         {"text": "AR22 builds should refer to <a href=\"https://borebuddy.com/\">Borebuddy</a> for more information."}
@@ -489,7 +500,7 @@ window.FRTINFO = {
           "text": "A few places for purchase, hole drilled into stock is required to allow for super safety compatibility.",
           "links": [
             {"kind": "youtube", "label": "Show Footage", "url": "https://youtu.be/CHk3Q88GMPs"},
-            {"kind": "link", "label": "Show Product Link", "url": "https://www.augfrt.com/"}
+            {"kind": "link", "label": "Show Product Link123", "url": "https://www.augfrt.com/"}
           ]
         },
         {
@@ -1660,7 +1671,7 @@ window.FRTINFO = {
         {
           "text": "Developed and purchasable by Appalachian Arms, also works with M1917",
           "links": [
-            {"kind": "youtube", "label": "Show Footage", "url": "https://player.odycdn.com/v6/streams/759def849c7b8e4bcf798190e296e90186966fad/615b14.mp4"},
+            {"kind": "videolink", "label": "Show Footage", "url": "https://player.odycdn.com/v6/streams/759def849c7b8e4bcf798190e296e90186966fad/615b14.mp4"},
             {"kind": "link", "label": "Show Product Link", "url": "https://apparmsco.com/product/browning-frt/"}
           ]
         }
