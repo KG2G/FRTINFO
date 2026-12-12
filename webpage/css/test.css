@@ -499,6 +499,7 @@ mark.hit {
 }
 .site-footer h2 { margin: 0 0 8px; font-size: 0.95rem; color: var(--fg); }
 .site-footer p { margin: 0 0 8px; max-width: 90ch; }
+.site-footer .footer-links { margin-top: 16px; padding-top: 12px; border-top: 1px solid var(--border); }
 
 /* ---------- Floating bits: tooltip, toast, back to top ---------- */
 .tooltip {
