@@ -533,7 +533,8 @@
       const owner = location.hostname.split(".")[0];
       const parts = location.pathname.split("/").filter(Boolean);
       const repo = parts.shift();
-      const path = parts.join("/") || "index.html";
+      parts.pop();                                   // drop the page name
+      const path = [...parts, "data/frtinfo.js"].join("/");   // content lives in the data file
       const key = `frtinfo-updated:${path}`;
       try {
         let iso = sessionStorage.getItem(key);

@@ -34,7 +34,7 @@
 
   /* ---------------------------------------------------------------- file format */
   const HEADER = `/*
- * FRTINFO page content.  The page (test.html) builds itself from this file.
+ * FRTINFO page content.  The page (FRTINFO.html) builds itself from this file.
  *
  * Easiest: open editor.html in a browser, make changes, click "Copy file", then on
  * GitHub open this file, click the pencil (Edit), select all, paste, and commit.
@@ -462,7 +462,7 @@
   const schedulePreview = (now = false) => {
     if (!previewOn) return;
     clearTimeout(previewTimer);
-    previewTimer = setTimeout(() => { frame.src = `test.html?preview=1&t=${Date.now()}`; }, now ? 0 : 700);
+    previewTimer = setTimeout(() => { frame.src = `FRTINFO.html?preview=1&t=${Date.now()}`; }, now ? 0 : 700);
   };
   window.addEventListener("message", e => {
     if (e.source === frame.contentWindow && e.data?.type === "frtinfo-preview-ready") {

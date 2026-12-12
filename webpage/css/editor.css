@@ -1,4 +1,4 @@
-/* FRTINFO editor (uses the colours and base styles from test.css) */
+/* FRTINFO editor (uses the colours and base styles from site.css) */
 body.editor { height: 100vh; display: flex; flex-direction: column; }
 .editor .site-header { position: static; }
 .editor .brand small { font-size: 0.7em; font-weight: 600; color: var(--fg-soft); letter-spacing: 0; }
