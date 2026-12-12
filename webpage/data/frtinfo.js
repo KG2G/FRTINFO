@@ -2261,6 +2261,8 @@ window.FRTINFO = {
       "name": "Taurus TXM",
       "status": "dev",
       "added": "2026-11-26",
+      "type": ["pistol"],
+      "caliber": ["5.7x28", "22WMR"],
       "items": [
         {
           "text": "In development by excess_arms on IG",
@@ -2275,7 +2277,7 @@ window.FRTINFO = {
       "status": "dev",
       "added": "2026-12-08",
       "type": ["pistol"],
-      "caliber": [".380 ACP", "9mm"],
+      "caliber": [".380 ACP"],
       "items": [
         {
           "text": "In development by Advanced Reset Tech",
