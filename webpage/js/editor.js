@@ -23,6 +23,7 @@
   };
 
   let data = null;          // { platforms: [...] }
+  let sentText = null;      // file text last copied/downloaded for saving to GitHub
   let original = "";        // file text as loaded (to know if anything changed)
   let current = null;       // selected platform object
 
@@ -161,7 +162,7 @@
       const text = fileText();
       try {
         if (text === original) localStorage.removeItem(DRAFT_KEY);
-        else localStorage.setItem(DRAFT_KEY, JSON.stringify({ base: hash(original), text }));
+        else localStorage.setItem(DRAFT_KEY, JSON.stringify({ base: hash(original), text, sent: text === sentText }));
       } catch { /* storage blocked */ }
       updateStatus();
     }, 300);
@@ -171,7 +172,10 @@
   };
   const updateStatus = () => {
     const dirty = fileText() !== original;
-    $("status").textContent = dirty ? "● Unsaved changes (kept in this browser)" : "No changes";
+    const sent = dirty && fileText() === sentText;
+    $("status").textContent = sent ? "✓ Copied for GitHub — live a minute or two after you commit"
+      : dirty ? "● Unsaved changes (kept in this browser)" : "No changes";
+    $("status").classList.toggle("sent", sent);
     $("status").classList.toggle("dirty", dirty);
   };
 
@@ -563,7 +567,15 @@
     saveDialog.showModal();
   });
   $("btn-close-save").addEventListener("click", () => saveDialog.close());
+  // Copy/Download = about to save on GitHub: remember it, so reloading before GitHub has
+  // published the new file says "waiting" instead of "restored unsaved changes".
+  const markSent = () => {
+    sentText = fileText();
+    try { if (sentText !== original) localStorage.setItem(DRAFT_KEY, JSON.stringify({ base: hash(original), text: sentText, sent: true })); } catch { /* ignore */ }
+    updateStatus();
+  };
   $("btn-copy").addEventListener("click", async () => {
+    markSent();
     const text = fileText();
     try { await navigator.clipboard.writeText(text); toast("Copied. Now paste it into the file on GitHub."); }
     catch {
@@ -574,6 +586,7 @@
     }
   });
   $("btn-download").addEventListener("click", () => {
+    markSent();
     const a = Object.assign(document.createElement("a"), {
       href: URL.createObjectURL(new Blob([fileText()], { type: "text/javascript" })),
       download: "frtinfo.js",
@@ -645,7 +658,13 @@
     try { draft = localStorage.getItem(DRAFT_KEY); } catch { /* ignore */ }
     let saved = null;
     try { saved = draft && draft.startsWith("{\"base\"") ? JSON.parse(draft) : draft && { base: null, text: draft }; } catch { /* ignore */ }
-    if (saved && saved.text !== baseText) {
+    if (saved && saved.text !== baseText && saved.sent && saved.base === hash(baseText)) {
+      // Copied for GitHub, but the published file is still the old one: keep the copy, say so.
+      try { start(parseFile(saved.text), baseText); } catch { start(base, baseText); }
+      sentText = saved.text;
+      updateStatus();
+      toast("Waiting for GitHub to publish your last save (usually 1–2 minutes). Your changes are kept here.");
+    } else if (saved && saved.text !== baseText) {
       // The file may have been changed since the draft was made (saved from here, edited on GitHub, ...).
       const sameBase = saved.base === hash(baseText);
       const ok = sameBase || confirm(
@@ -664,6 +683,7 @@
     } else {
       if (saved) try { localStorage.removeItem(DRAFT_KEY); } catch { /* ignore */ }   // draft already matches the file
       start(base, baseText);
+      if (saved?.sent) toast("Your last save is live.");
     }
   }
   setUploadLinks();

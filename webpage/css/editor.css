@@ -4,6 +4,7 @@ body.editor { height: 100vh; display: flex; flex-direction: column; }
 .editor .brand small { font-size: 0.7em; font-weight: 600; color: var(--fg-soft); letter-spacing: 0; }
 .status { color: var(--fg-soft); font-size: 0.85rem; }
 .status.dirty { color: var(--accent-orange); font-weight: 600; }
+.status.sent { color: var(--accent-green); }
 .ed-actions { margin-left: auto; display: flex; gap: 8px; flex-wrap: wrap; }
 
 .ed-btn {
