@@ -1588,6 +1588,8 @@ window.FRTINFO = {
       "name": "Recession Ruger R3",
       "status": "released",
       "added": "2026-07-15",
+      "type": ["pcc"],
+      "caliber": ["9mm"],
       "items": [
         {
           "text": "Printable trip for super safety usage is available by @Espionage",
@@ -1630,6 +1632,8 @@ window.FRTINFO = {
       "name": "G-Force Blade",
       "status": "released",
       "added": "2026-08-16",
+      "type": ["pcc"],
+      "caliber": ["9mm"],
       "items": [
         {
           "text": "Trip for FRT usage is available by @tucks.prints on IG",
@@ -1738,6 +1742,8 @@ window.FRTINFO = {
       "name": "Taurus RPC",
       "status": "released",
       "added": "2026-08-11",
+      "type": ["pcc"],
+      "caliber": ["9mm"],
       "items": [
         {
           "text": "Released by by Duality Arms Co, 3 position. The trip is on their website, but you have to 3D print the other components.",
