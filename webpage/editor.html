@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="en" class="preload">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="robots" content="noindex">
+  <title>FRTINFO editor</title>
+  <link rel="stylesheet" href="css/test.css">
+  <link rel="stylesheet" href="css/editor.css">
+  <script>try{var t=localStorage.getItem("frtinfo-theme");if(t)document.documentElement.dataset.theme=t;}catch(e){}</script>
+</head>
+<body class="editor">
+  <header class="site-header">
+    <div class="header-inner">
+      <a class="brand" href="test.html">FRT<span>INFO</span> <small>editor</small></a>
+      <span class="status" id="status"></span>
+      <div class="ed-actions">
+        <button type="button" class="ed-btn" id="btn-preview" aria-pressed="true">Preview</button>
+        <button type="button" class="ed-btn" id="btn-load">Load…</button>
+        <button type="button" class="ed-btn primary" id="btn-save">Save to GitHub…</button>
+      </div>
+    </div>
+  </header>
+
+  <div class="ed-layout" id="layout">
+    <!-- Platform list -->
+    <aside class="ed-list">
+      <input type="search" id="list-search" placeholder="Find platform…" aria-label="Find platform">
+      <button type="button" class="ed-btn wide" id="btn-new">+ New platform</button>
+      <div id="list"></div>
+    </aside>
+
+    <!-- Form -->
+    <main class="ed-form" id="form">
+      <div class="ed-empty">
+        <h2>Pick a platform from the list, or add a new one.</h2>
+        <p>Changes are kept in this browser as you go. When you're done, click <b>Save to GitHub…</b>.</p>
+      </div>
+    </main>
+
+    <!-- Live preview -->
+    <section class="ed-preview" id="preview-pane">
+      <button type="button" class="ed-btn primary preview-close" id="btn-close-preview">✕ Close preview</button>
+      <iframe id="preview" title="Preview" src="about:blank"></iframe>
+    </section>
+  </div>
+
+  <!-- Save dialog -->
+  <dialog id="save-dialog">
+    <h2>Save to GitHub</h2>
+    <ol>
+      <li><button type="button" class="ed-btn primary" id="btn-copy">Copy file</button> (or <button type="button" class="ed-btn" id="btn-download">Download</button>)</li>
+      <li>Open <span id="gh-link">the file <code>webpage/data/frtinfo.js</code> in your repository on GitHub</span>, then click the <b>pencil</b> (Edit).</li>
+      <li>Click into the text, press <kbd>Ctrl</kbd>+<kbd>A</kbd> then <kbd>Ctrl</kbd>+<kbd>V</kbd> to replace everything.</li>
+      <li>Click <b>Commit changes</b>. The site updates within a minute or two.</li>
+    </ol>
+    <p class="hint">New video file? Upload it to the <code>Footage</code> folder on GitHub first, then in the editor choose <b>Video file</b> and type just its file name.</p>
+    <div class="dialog-actions"><button type="button" class="ed-btn" id="btn-close-save">Close</button></div>
+  </dialog>
+
+  <!-- Load dialog -->
+  <dialog id="load-dialog">
+    <h2>Load data</h2>
+    <p>The editor starts from <code>data/frtinfo.js</code> next to this page. To edit a different copy (for example the newest one from GitHub), open the file or paste its contents:</p>
+    <p><input type="file" id="load-file" accept=".js,.json,text/javascript,application/json"></p>
+    <textarea id="load-text" rows="8" placeholder="…or paste the whole frtinfo.js here"></textarea>
+    <p class="error" id="load-error" hidden></p>
+    <div class="dialog-actions">
+      <button type="button" class="ed-btn" id="btn-discard" title="Forget unsaved changes kept in this browser">Discard my unsaved changes</button>
+      <button type="button" class="ed-btn" id="btn-close-load">Cancel</button>
+      <button type="button" class="ed-btn primary" id="btn-load-text">Load pasted text</button>
+    </div>
+  </dialog>
+
+  <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
+
+  <script src="data/frtinfo.js"></script>
+  <script src="js/editor.js"></script>
+</body>
+</html>

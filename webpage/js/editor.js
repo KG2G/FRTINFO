@@ -1,0 +1,574 @@
+/* FRTINFO editor: edit data/frtinfo.js with forms, preview live, copy the result to GitHub.
+ * Everything stays in this browser (no accounts, no uploads). */
+(() => {
+  "use strict";
+
+  /* ---------------------------------------------------------------- setup */
+  const $ = id => document.getElementById(id);
+  const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+  const host = url => { try { return new URL(url).hostname.replace(/^www\./, ""); } catch { return ""; } };
+  const today = () => new Date().toISOString().slice(0, 10);
+  const DRAFT_KEY = "frtinfo-editor-draft";
+
+  const TYPES = { rifle: "Rifle", pistol: "Pistol", pcc: "PCC / SMG-style", shotgun: "Shotgun", lmg: "Belt-fed / LMG" };
+  const KINDS = {
+    youtube: { label: "YouTube footage", def: "Show Footage", ph: "https://youtu.be/…" },
+    video:   { label: "Video file",      def: "Show Footage", ph: "file name in Footage/, e.g. GlockFRT.mp4 — or a full https:// link" },
+    videolink: { label: "Video link (other site)", def: "Show Footage", ph: "https://… (Instagram, X, Rumble, Vimeo, TikTok…)" },
+    link:    { label: "Product link",    def: "Show Product Link", ph: "https://…" },
+    vendors: { label: "Vendor list",     def: "Recommended Vendors" },
+  };
+
+  let data = null;          // { platforms: [...] }
+  let original = "";        // file text as loaded (to know if anything changed)
+  let current = null;       // selected platform object
+
+  let toastTimer;
+  const toast = msg => {
+    const el = $("toast");
+    el.textContent = msg;
+    el.hidden = false;
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => { el.hidden = true; }, 2400);
+  };
+
+  /* ---------------------------------------------------------------- file format */
+  const HEADER = `/*
+ * FRTINFO page content.  The page (test.html) builds itself from this file.
+ *
+ * Easiest: open editor.html in a browser, make changes, click "Copy file", then on
+ * GitHub open this file, click the pencil (Edit), select all, paste, and commit.
+ *
+ * Or edit by hand right here. Each platform looks like this:
+ *
+ *   {
+ *     "name": "Glock platform",
+ *     "status": "released",            <- "released" or "dev"
+ *     "added": "2026-01-10",           <- date added (YYYY-MM-DD)
+ *     "type": ["pistol"],              <- rifle, pistol, pcc, shotgun, lmg
+ *     "caliber": ["9mm", ".40"],
+ *     "items": [                       <- the bullet points
+ *       {
+ *         "text": "What it is / how it works.",
+ *         "links": [
+ *           {"kind": "youtube", "label": "Show Footage", "url": "https://youtu.be/..."},
+ *           {"kind": "video",   "label": "Show Footage", "url": "https://kg2g.github.io/FRTINFO/Footage/file.mp4"},
+ *           {"kind": "videolink", "label": "Show Footage", "url": "https://..."},  <- video on another site
+ *           {"kind": "link",    "label": "Show Product Link", "url": "https://..."},
+ *           {"kind": "vendors", "label": "Recommended Vendors", "vendors": [
+ *             {"label": "stark80", "url": "https://stark80.com/"}
+ *           ]}
+ *         ]
+ *       },
+ *       {"text": "Something still in development.", "note": true}   <- yellow note
+ *     ]
+ *   },
+ *
+ * Optional: "title" on an item makes a bold sub-heading (like AR-15 "Super Safety"),
+ * "items" inside an item makes sub-bullets, "hidden": true on a platform hides it.
+ * Text may contain simple links: <a href="https://...">name</a>
+ * Watch the commas: every entry in a list except the last one ends with a comma.
+ */
+`;
+
+  // Same layout as the converter: small objects on one line, everything else indented.
+  const fmt = (v, ind = 0) => {
+    const pad = "  ".repeat(ind);
+    const flat = x => x === null || typeof x !== "object";
+    if (Array.isArray(v)) {
+      if (v.every(flat)) return "[" + v.map(x => JSON.stringify(x)).join(", ") + "]";
+      return "[\n" + v.map(x => `${pad}  ${fmt(x, ind + 1)}`).join(",\n") + "\n" + pad + "]";
+    }
+    if (v && typeof v === "object") {
+      const one = "{" + Object.entries(v).map(([k, x]) => `${JSON.stringify(k)}: ${JSON.stringify(x)}`).join(", ") + "}";
+      if (Object.values(v).every(flat) && one.length < 160) return one;
+      return "{\n" + Object.entries(v).map(([k, x]) => `${pad}  ${JSON.stringify(k)}: ${fmt(x, ind + 1)}`).join(",\n") + "\n" + pad + "}";
+    }
+    return JSON.stringify(v);
+  };
+
+  // Clean copy in a fixed key order, dropping empty fields.
+  const tidyLink = l => {
+    const o = { kind: l.kind, label: (l.label || "").trim() || KINDS[l.kind]?.def || "Show" };
+    if (l.kind === "vendors") o.vendors = (l.vendors || []).filter(v => v.url).map(v => ({ label: v.label || host(v.url), url: v.url }));
+    else o.url = (l.url || "").trim();
+    return o;
+  };
+  const tidyItem = it => {
+    const o = {};
+    if ((it.title || "").trim()) o.title = it.title.trim();
+    if ((it.text || "").trim()) o.text = it.text.trim();
+    if (it.note) o.note = true;
+    const links = (it.links || []).map(tidyLink).filter(l => l.kind === "vendors" ? l.vendors.length : l.url);
+    if (links.length) o.links = links;
+    const items = (it.items || []).map(tidyItem).filter(x => Object.keys(x).length);
+    if (items.length) o.items = items;
+    return o;
+  };
+  const tidyPlatform = p => {
+    const o = { name: (p.name || "").trim(), status: p.status === "dev" ? "dev" : "released" };
+    if (p.hidden) o.hidden = true;
+    if (p.added) o.added = p.added;
+    if (p.type?.length) o.type = p.type;
+    if (p.caliber?.length) o.caliber = p.caliber;
+    o.items = (p.items || []).map(tidyItem).filter(x => Object.keys(x).length);
+    return o;
+  };
+  const fileText = () => HEADER + "window.FRTINFO = " + fmt({ platforms: data.platforms.map(tidyPlatform) }) + ";\n";
+
+  // Parse a pasted/loaded file. Throws an Error with a line number on mistakes.
+  const parseFile = text => {
+    const i = text.indexOf("window.FRTINFO");
+    let body = i >= 0 ? text.slice(text.indexOf("=", i) + 1) : text;
+    const offset = text.length - body.length;
+    body = body.replace(/;\s*$/, "");
+    try {
+      const obj = JSON.parse(body);
+      if (!Array.isArray(obj.platforms)) throw new Error('No "platforms" list found.');
+      return obj;
+    } catch (e) {
+      const m = /position (\d+)/.exec(e.message) || /line (\d+) column (\d+)/.exec(e.message);
+      let where = "";
+      if (m && m.length === 2) {
+        const pos = offset + Number(m[1]);
+        const line = text.slice(0, pos).split("\n").length;
+        where = ` (around line ${line}: "${text.split("\n")[line - 1].trim().slice(0, 80)}")`;
+      } else if (m) {
+        where = ` (around line ${Number(m[1]) + text.slice(0, offset).split("\n").length - 1})`;
+      }
+      throw new Error(`The file has a mistake${where}. Often it's a missing or extra comma, or a missing quote.`);
+    }
+  };
+
+  /* ---------------------------------------------------------------- draft / status */
+  let saveTimer, previewTimer;
+  const changed = () => {
+    clearTimeout(saveTimer);
+    saveTimer = setTimeout(() => {
+      const text = fileText();
+      try {
+        if (text === original) localStorage.removeItem(DRAFT_KEY);
+        else localStorage.setItem(DRAFT_KEY, text);
+      } catch { /* storage blocked */ }
+      updateStatus();
+    }, 300);
+    schedulePreview();
+    renderList();
+    renderWarnings();
+  };
+  const updateStatus = () => {
+    const dirty = fileText() !== original;
+    $("status").textContent = dirty ? "● Unsaved changes (kept in this browser)" : "No changes";
+    $("status").classList.toggle("dirty", dirty);
+  };
+
+  /* ---------------------------------------------------------------- warnings */
+  const isUrl = u => /^https?:\/\/[^\s]+\.[^\s]+/i.test(u || "");
+  const problems = p => {
+    const out = [];
+    if (!(p.name || "").trim()) out.push("Platform has no name.");
+    if (data.platforms.filter(x => (x.name || "").trim().toLowerCase() === (p.name || "").trim().toLowerCase()).length > 1) out.push("Another platform has the same name.");
+    if (!p.added) out.push("No \"added\" date (it will count as newest).");
+    if (!(p.items || []).length) out.push("No bullet points yet.");
+    const walk = (items, path) => (items || []).forEach((it, i) => {
+      const where = `${path}${i + 1}`;
+      if (!(it.text || "").trim() && !(it.title || "").trim() && !(it.links || []).length && !(it.items || []).length) out.push(`Bullet ${where} is empty.`);
+      (it.links || []).forEach(l => {
+        if (l.kind === "vendors") {
+          if (!(l.vendors || []).length) out.push(`Bullet ${where}: vendor list is empty.`);
+          (l.vendors || []).forEach(v => { if (!isUrl(v.url)) out.push(`Bullet ${where}: "${v.url}" doesn't look like a web address.`); });
+        } else if (!isUrl(l.url)) {
+          out.push(`Bullet ${where}: ${KINDS[l.kind].label} "${l.url || "(empty)"}" doesn't look like a web address.`);
+        } else if (l.kind === "youtube" && !/youtu\.?be/i.test(l.url)) {
+          out.push(`Bullet ${where}: that isn't a YouTube link; use "Video link (other site)" instead.`);
+        } else if (l.kind === "video" && !/\.(mp4|webm|mov)(\?|$)/i.test(l.url)) {
+          out.push(`Bullet ${where}: a video file link should end in .mp4; for a video on another website use "Video link (other site)".`);
+        }
+      });
+      walk(it.items, where + ".");
+    });
+    walk(p.items, "");
+    return out;
+  };
+
+  /* ---------------------------------------------------------------- platform list */
+  const listSearch = $("list-search");
+  const renderList = () => {
+    const q = listSearch.value.trim().toLowerCase();
+    const groups = { released: "Released", dev: "In development" };
+    $("list").innerHTML = Object.entries(groups).map(([st, label]) => {
+      const rows = data.platforms
+        .map((p, i) => ({ p, i }))
+        .filter(({ p }) => (p.status === "dev" ? "dev" : "released") === st && (!q || (p.name || "").toLowerCase().includes(q)));
+      return `<h3 class="list-head list-head--${st}">${label} <span>${rows.length}</span></h3>` +
+        rows.map(({ p, i }) => {
+          const warn = problems(p).length;
+          return `<button type="button" class="list-row${p === current ? " is-current" : ""}" data-i="${i}">` +
+            `<span class="list-name">${esc(p.name || "(no name)")}</span>` +
+            (p.hidden ? '<span class="pill">hidden</span>' : "") +
+            (warn ? `<span class="pill warn" title="${warn} thing(s) to check">!</span>` : "") +
+            `</button>`;
+        }).join("");
+    }).join("");
+  };
+  listSearch.addEventListener("input", renderList);
+  $("list").addEventListener("click", e => {
+    const row = e.target.closest(".list-row");
+    if (row) select(data.platforms[Number(row.dataset.i)]);
+  });
+
+  $("btn-new").addEventListener("click", () => {
+    const p = { name: "New platform", status: "released", added: today(), type: [], caliber: [], items: [{ text: "", links: [] }] };
+    data.platforms.push(p);
+    select(p);
+    changed();
+    const name = $("form").querySelector("[data-f=name]");
+    name.focus();
+    name.select();
+  });
+
+  /* ---------------------------------------------------------------- form */
+  const footageBase = () => {
+    // Most common folder used by existing video links, e.g. https://kg2g.github.io/FRTINFO/Footage/
+    const counts = {};
+    const walk = items => (items || []).forEach(it => {
+      (it.links || []).forEach(l => { if (l.kind === "video" && l.url) { const b = l.url.replace(/[^/]*$/, ""); counts[b] = (counts[b] || 0) + 1; } });
+      walk(it.items);
+    });
+    data.platforms.forEach(p => walk(p.items));
+    return Object.entries(counts).sort((a, b) => b[1] - a[1])[0]?.[0] || "";
+  };
+
+  const allCalibers = () => [...new Set(data.platforms.flatMap(p => p.caliber || []))].sort((a, b) => a.localeCompare(b, undefined, { numeric: true }));
+
+  const select = p => {
+    current = p;
+    renderForm();
+    renderList();
+    schedulePreview(true);
+    // Phones: the form sits under the list, so bring it into view.
+    if (window.innerWidth <= 700) $("form").scrollIntoView({ block: "start", behavior: "instant" });
+  };
+
+  const renderWarnings = () => {
+    const box = $("form").querySelector(".warnings");
+    if (!box || !current) return;
+    const list = problems(current);
+    box.hidden = !list.length;
+    box.innerHTML = list.length ? `<b>Check:</b><ul>${list.map(x => `<li>${esc(x)}</li>`).join("")}</ul>` : "";
+  };
+
+  const renderForm = () => {
+    const f = $("form");
+    const p = current;
+    if (!p) { f.innerHTML = '<div class="ed-empty"><h2>Pick a platform from the list, or add a new one.</h2></div>'; return; }
+    f.innerHTML = `
+      <div class="form-head">
+        <input class="name-input" data-f="name" value="${esc(p.name)}" placeholder="Platform name" aria-label="Platform name">
+        <div class="row-tools">
+          <button type="button" class="ed-btn" data-act="up" title="Move up in its column">↑</button>
+          <button type="button" class="ed-btn" data-act="down" title="Move down in its column">↓</button>
+          <button type="button" class="ed-btn" data-act="top" title="Move to top of its column">⤒</button>
+          <button type="button" class="ed-btn danger" data-act="delete">Delete</button>
+        </div>
+      </div>
+      <div class="warnings" hidden></div>
+      <div class="grid">
+        <label>Status
+          <select data-f="status">
+            <option value="released"${p.status !== "dev" ? " selected" : ""}>Released</option>
+            <option value="dev"${p.status === "dev" ? " selected" : ""}>In development</option>
+          </select>
+        </label>
+        <label>Added <input type="date" data-f="added" value="${esc(p.added || "")}"></label>
+        <label class="check"><input type="checkbox" data-f="hidden"${p.hidden ? " checked" : ""}> Hidden (keep but don't show)</label>
+      </div>
+      <fieldset class="types"><legend>Type</legend>
+        ${Object.entries(TYPES).map(([k, v]) => `<label class="check"><input type="checkbox" data-type="${k}"${(p.type || []).includes(k) ? " checked" : ""}> ${v}</label>`).join("")}
+      </fieldset>
+      <label class="block">Calibers <small>(separate with commas)</small>
+        <input data-f="caliber" list="caliber-list" value="${esc((p.caliber || []).join(", "))}" placeholder="9mm, .45 ACP">
+        <datalist id="caliber-list">${allCalibers().map(c => `<option value="${esc(c)}">`).join("")}</datalist>
+      </label>
+      <h3 class="sec">Bullet points</h3>
+      <div class="items" data-path=""></div>
+      <button type="button" class="ed-btn" data-act="add-item" data-path="">+ Add bullet</button>
+      <button type="button" class="ed-btn" data-act="add-group" data-path="" title="Bold sub-heading with its own bullets, like AR-15 &quot;Super Safety&quot;">+ Add sub-heading group</button>
+    `;
+    f.querySelector('.items[data-path=""]').innerHTML = p.items.map((it, i) => itemForm(it, String(i), 0)).join("");
+    renderWarnings();
+  };
+
+  const itemForm = (it, path, depth) => `
+    <div class="item${it.note ? " is-note" : ""}" data-path="${path}">
+      <div class="item-head">
+        <span class="item-num">${path.split(".").map(n => Number(n) + 1).join(".")}</span>
+        ${it.title !== undefined ? `<input class="title-input" data-i="title" value="${esc(it.title)}" placeholder="Sub-heading (bold), e.g. Super Safety">` : ""}
+        <label class="check small"><input type="checkbox" data-i="note"${it.note ? " checked" : ""}> In-development note</label>
+        <span class="row-tools">
+          <button type="button" class="ed-btn sm" data-act="item-up" title="Move up">↑</button>
+          <button type="button" class="ed-btn sm" data-act="item-down" title="Move down">↓</button>
+          <button type="button" class="ed-btn sm danger" data-act="item-del" title="Delete bullet">✕</button>
+        </span>
+      </div>
+      <textarea data-i="text" rows="2" placeholder="${it.title !== undefined ? "Optional text under the sub-heading" : "Bullet text"}">${esc(it.text || "")}</textarea>
+      <div class="links">${(it.links || []).map((l, j) => linkForm(l, j)).join("")}</div>
+      <div class="item-tools">
+        <button type="button" class="ed-btn sm" data-act="add-link">+ Link / footage</button>
+        ${depth < 2 ? '<button type="button" class="ed-btn sm" data-act="add-sub">+ Sub-bullet</button>' : ""}
+      </div>
+      ${(it.items || []).length ? `<div class="items sub">${it.items.map((x, i) => itemForm(x, `${path}.${i}`, depth + 1)).join("")}</div>` : ""}
+    </div>`;
+
+  const vendorLines = l => (l.vendors || []).map(v => (v.label && v.label !== host(v.url) ? `${v.label} | ${v.url}` : v.url)).join("\n");
+
+  const linkForm = (l, j) => `
+    <div class="link" data-j="${j}">
+      <select data-l="kind" aria-label="Kind">${Object.entries(KINDS).map(([k, v]) => `<option value="${k}"${l.kind === k ? " selected" : ""}>${v.label}</option>`).join("")}</select>
+      <input data-l="label" value="${esc(l.label || "")}" placeholder="${esc(KINDS[l.kind].def)}" aria-label="Button text">
+      ${l.kind === "vendors"
+        ? `<textarea data-l="vendors" rows="3" placeholder="One per line: https://shop.com   or   name | https://shop.com">${esc(vendorLines(l))}</textarea>`
+        : `<input data-l="url" value="${esc(l.url || "")}" placeholder="${esc(KINDS[l.kind].ph)}" aria-label="Address">`}
+      ${l.kind !== "vendors" && isUrl(l.url) ? `<a class="test-link" href="${esc(l.url)}" target="_blank" rel="noopener" title="Open to check">↗</a>` : ""}
+      <button type="button" class="ed-btn sm danger" data-act="link-del" title="Remove">✕</button>
+    </div>`;
+
+  // Find an item object from its path ("2.0.1").
+  const itemAt = path => path.split(".").reduce((acc, n, k) => (k === 0 ? current.items : acc.items)[Number(n)], null);
+  const listOf = path => {
+    if (!path.includes(".")) return current.items;
+    return itemAt(path.slice(0, path.lastIndexOf("."))).items;
+  };
+  const move = (arr, i, d) => { const j = i + d; if (j < 0 || j >= arr.length) return; [arr[i], arr[j]] = [arr[j], arr[i]]; };
+
+  // Typing: update the data without rebuilding the form (keeps cursor position).
+  $("form").addEventListener("input", e => {
+    const t = e.target;
+    if (!current) return;
+    if (t.dataset.f) {
+      const f = t.dataset.f;
+      if (f === "caliber") current.caliber = t.value.split(",").map(s => s.trim()).filter(Boolean);
+      else if (f === "hidden") current.hidden = t.checked;
+      else current[f] = t.value;
+    } else if (t.dataset.type) {
+      current.type = Object.keys(TYPES).filter(k => $("form").querySelector(`[data-type="${k}"]`).checked);
+    } else if (t.dataset.i) {
+      const it = itemAt(t.closest(".item").dataset.path);
+      if (t.dataset.i === "note") { it.note = t.checked; t.closest(".item").classList.toggle("is-note", t.checked); }
+      else it[t.dataset.i] = t.value;
+    } else if (t.dataset.l) {
+      const it = itemAt(t.closest(".item").dataset.path);
+      const l = it.links[Number(t.closest(".link").dataset.j)];
+      if (t.dataset.l === "vendors") {
+        l.vendors = t.value.split("\n").map(s => s.trim()).filter(Boolean).map(s => {
+          const [a, b] = s.includes("|") ? s.split("|").map(x => x.trim()) : [host(s), s];
+          return { label: a || host(b), url: b };
+        });
+      } else if (t.dataset.l === "kind") {
+        const old = l.kind;
+        l.kind = t.value;
+        if (!l.label || l.label === KINDS[old].def) l.label = KINDS[l.kind].def;
+        if (l.kind === "vendors") { l.vendors = l.vendors || []; delete l.url; } else { l.url = l.url || ""; }
+        renderForm();
+      } else {
+        l[t.dataset.l] = t.value;
+      }
+    }
+    changed();
+  });
+
+  // Video file: a bare file name becomes the full Footage link when you leave the box.
+  $("form").addEventListener("change", e => {
+    const t = e.target;
+    if (t.dataset.l !== "url") return;
+    const it = itemAt(t.closest(".item").dataset.path);
+    const l = it.links[Number(t.closest(".link").dataset.j)];
+    if (l.kind === "video" && l.url && !/^https?:\/\//i.test(l.url) && footageBase()) {
+      l.url = footageBase() + l.url.replace(/^\/+/, "").replace(/^Footage\//i, "");
+      t.value = l.url;
+      changed();
+    }
+    if (l.kind === "link" && /youtu\.?be/i.test(l.url || "")) { l.kind = "youtube"; if (l.label === KINDS.link.def) l.label = KINDS.youtube.def; renderForm(); changed(); }
+    // refresh the ↗ "open to check" link without rebuilding the form
+    const row = t.closest(".link");
+    let a = row.querySelector(".test-link");
+    if (isUrl(l.url)) {
+      if (!a) { a = Object.assign(document.createElement("a"), { className: "test-link", target: "_blank", rel: "noopener", title: "Open to check", textContent: "↗" }); t.after(a); }
+      a.href = l.url;
+    } else if (a) a.remove();
+  });
+
+  $("form").addEventListener("click", e => {
+    const b = e.target.closest("[data-act]");
+    if (!b || !current) return;
+    const act = b.dataset.act;
+    const itemEl = b.closest(".item");
+    const path = itemEl?.dataset.path;
+    const sameCol = () => data.platforms.filter(x => (x.status === "dev") === (current.status === "dev"));
+
+    if (act === "up" || act === "down") {
+      const col = sameCol(), k = col.indexOf(current), other = col[k + (act === "up" ? -1 : 1)];
+      if (!other) return;
+      const a = data.platforms.indexOf(current), c = data.platforms.indexOf(other);
+      [data.platforms[a], data.platforms[c]] = [data.platforms[c], data.platforms[a]];
+    } else if (act === "top") {
+      const first = sameCol()[0];
+      if (first === current) return;
+      data.platforms.splice(data.platforms.indexOf(current), 1);
+      data.platforms.splice(data.platforms.indexOf(first), 0, current);
+    } else if (act === "delete") {
+      if (!confirm(`Delete "${current.name}"? (Tip: "Hidden" keeps it without showing it.)`)) return;
+      data.platforms.splice(data.platforms.indexOf(current), 1);
+      current = null;
+      renderForm();
+      changed();
+      return;
+    } else if (act === "add-item") {
+      current.items.push({ text: "", links: [] });
+    } else if (act === "add-group") {
+      current.items.push({ title: "", text: "", links: [], items: [{ text: "", links: [] }] });
+    } else if (act === "item-up" || act === "item-down") {
+      const arr = listOf(path), i = Number(path.split(".").pop());
+      move(arr, i, act === "item-up" ? -1 : 1);
+    } else if (act === "item-del") {
+      const it = itemAt(path);
+      if ((it.text || it.title || (it.links || []).length) && !confirm("Delete this bullet?")) return;
+      listOf(path).splice(Number(path.split(".").pop()), 1);
+    } else if (act === "add-link") {
+      const it = itemAt(path);
+      (it.links = it.links || []).push({ kind: "youtube", label: KINDS.youtube.def, url: "" });
+    } else if (act === "add-sub") {
+      const it = itemAt(path);
+      (it.items = it.items || []).push({ text: "", links: [] });
+    } else if (act === "link-del") {
+      const it = itemAt(path);
+      it.links.splice(Number(b.closest(".link").dataset.j), 1);
+    } else {
+      return;
+    }
+    renderForm();
+    changed();
+  });
+
+  /* ---------------------------------------------------------------- preview */
+  const frame = $("preview");
+  let previewOn = window.innerWidth > 1100;
+  const setPreview = on => {
+    previewOn = on;
+    $("layout").classList.toggle("no-preview", !on);
+    $("btn-preview").setAttribute("aria-pressed", String(on));
+    if (on) schedulePreview(true);
+  };
+  const schedulePreview = (now = false) => {
+    if (!previewOn) return;
+    clearTimeout(previewTimer);
+    previewTimer = setTimeout(() => { frame.src = `test.html?preview=1&t=${Date.now()}`; }, now ? 0 : 700);
+  };
+  window.addEventListener("message", e => {
+    if (e.source === frame.contentWindow && e.data?.type === "frtinfo-preview-ready") {
+      frame.contentWindow.postMessage({ type: "frtinfo-preview", data: { platforms: data.platforms.map(tidyPlatform) }, focus: current?.name?.trim() }, "*");
+    }
+  });
+  $("btn-preview").addEventListener("click", () => setPreview(!previewOn));
+  $("btn-close-preview").addEventListener("click", () => setPreview(false));   // small screens: preview is full-screen
+
+  /* ---------------------------------------------------------------- save / load */
+  const saveDialog = $("save-dialog");
+  $("btn-save").addEventListener("click", () => {
+    const all = data.platforms.flatMap(p => problems(p).filter(x => !/added|No bullet/.test(x)).map(x => `${p.name}: ${x}`));
+    if (all.length && !confirm(`Some things look off:\n\n• ${all.slice(0, 8).join("\n• ")}${all.length > 8 ? "\n…" : ""}\n\nSave anyway?`)) return;
+    saveDialog.showModal();
+  });
+  $("btn-close-save").addEventListener("click", () => saveDialog.close());
+  $("btn-copy").addEventListener("click", async () => {
+    const text = fileText();
+    try { await navigator.clipboard.writeText(text); toast("Copied. Now paste it into the file on GitHub."); }
+    catch {
+      const ta = Object.assign(document.createElement("textarea"), { value: text });
+      document.body.append(ta); ta.select();
+      const ok = document.execCommand("copy"); ta.remove();
+      toast(ok ? "Copied. Now paste it into the file on GitHub." : "Couldn't copy here — use Download instead.");
+    }
+  });
+  $("btn-download").addEventListener("click", () => {
+    const a = Object.assign(document.createElement("a"), {
+      href: URL.createObjectURL(new Blob([fileText()], { type: "text/javascript" })),
+      download: "frtinfo.js",
+    });
+    a.click();
+    setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+  });
+  // When the editor runs on the GitHub Pages site, link straight to the file's edit page.
+  if (location.hostname.endsWith(".github.io")) {
+    const owner = location.hostname.split(".")[0];
+    const parts = location.pathname.split("/").filter(Boolean);
+    const repo = parts.shift();
+    const dir = parts.slice(0, -1).join("/");
+    const url = `https://github.com/${owner}/${repo}/edit/main/${dir ? dir + "/" : ""}data/frtinfo.js`;
+    $("gh-link").innerHTML = `<a href="${esc(url)}" target="_blank" rel="noopener">the data file on GitHub</a> (opens the editor there)`;
+  }
+
+  const loadDialog = $("load-dialog");
+  const loadError = $("load-error");
+  $("btn-load").addEventListener("click", () => { loadError.hidden = true; loadDialog.showModal(); });
+  $("btn-close-load").addEventListener("click", () => loadDialog.close());
+  const loadText = text => {
+    try {
+      const obj = parseFile(text);
+      start(obj, fileTextOf(obj));
+      loadDialog.close();
+      toast(`Loaded ${obj.platforms.length} platforms.`);
+    } catch (e) {
+      loadError.textContent = e.message;
+      loadError.hidden = false;
+    }
+  };
+  $("btn-load-text").addEventListener("click", () => loadText($("load-text").value));
+  $("load-file").addEventListener("change", e => {
+    const f = e.target.files[0];
+    if (!f) return;
+    const r = new FileReader();
+    r.onload = () => loadText(String(r.result));
+    r.readAsText(f);
+  });
+  $("btn-discard").addEventListener("click", () => {
+    if (!confirm("Forget all unsaved changes and go back to the file?")) return;
+    try { localStorage.removeItem(DRAFT_KEY); } catch { /* ignore */ }
+    location.reload();
+  });
+
+  /* ---------------------------------------------------------------- start */
+  const clone = o => JSON.parse(JSON.stringify(o));
+  const fileTextOf = obj => { const keep = data; data = obj; const t = fileText(); data = keep; return t; };
+
+  const start = (obj, originalText) => {
+    data = clone(obj);
+    data.platforms.forEach(p => { p.items = p.items || []; p.type = p.type || []; p.caliber = p.caliber || []; });
+    original = originalText;
+    current = null;
+    renderList();
+    renderForm();
+    updateStatus();
+    schedulePreview(true);
+  };
+
+  if (!window.FRTINFO || !Array.isArray(window.FRTINFO.platforms)) {
+    $("form").innerHTML = '<div class="ed-empty"><h2>Couldn\'t read data/frtinfo.js</h2><p>It may have a typo. Click <b>Load…</b> and paste the file\'s contents; the editor will point to the mistake.</p></div>';
+    data = { platforms: [] };
+  } else {
+    const base = window.FRTINFO;
+    const baseText = fileTextOf(base);
+    let draft = null;
+    try { draft = localStorage.getItem(DRAFT_KEY); } catch { /* ignore */ }
+    if (draft && draft !== baseText) {
+      try {
+        start(parseFile(draft), baseText);
+        toast("Restored your unsaved changes from last time.");
+      } catch { start(base, baseText); }
+    } else {
+      start(base, baseText);
+    }
+  }
+  setPreview(previewOn);
+  requestAnimationFrame(() => document.documentElement.classList.remove("preload"));
+})();
