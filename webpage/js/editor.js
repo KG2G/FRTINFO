@@ -9,6 +9,8 @@
   const host = url => { try { return new URL(url).hostname.replace(/^www\./, ""); } catch { return ""; } };
   const today = () => new Date().toISOString().slice(0, 10);
   const DRAFT_KEY = "frtinfo-editor-draft";
+  // Short fingerprint of a file's text, to tell whether the draft was made from the current file.
+  const hash = s => { let h = 5381; for (let i = 0; i < s.length; i++) h = (h * 33 + s.charCodeAt(i)) | 0; return `${s.length}:${h >>> 0}`; };
 
   const TYPES = { rifle: "Rifle", pistol: "Pistol", pcc: "PCC / SMG-style", shotgun: "Shotgun", lmg: "Belt-fed / LMG" };
   const KINDS = {
@@ -47,6 +49,7 @@
  *     "added": "2026-01-10",           <- date added (YYYY-MM-DD)
  *     "type": ["pistol"],              <- rifle, pistol, pcc, shotgun, lmg
  *     "caliber": ["9mm", ".40"],
+ *     "notes": ["Info about the whole platform."],   <- optional "General notes" box
  *     "items": [                       <- the bullet points
  *       {
  *         "text": "What it is / how it works.",
@@ -111,6 +114,8 @@
     if (p.added) o.added = p.added;
     if (p.type?.length) o.type = p.type;
     if (p.caliber?.length) o.caliber = p.caliber;
+    const notes = (p.notes || []).map(n => String(n).trim()).filter(Boolean);
+    if (notes.length) o.notes = notes;
     o.items = (p.items || []).map(tidyItem).filter(x => Object.keys(x).length);
     return o;
   };
@@ -148,7 +153,7 @@
       const text = fileText();
       try {
         if (text === original) localStorage.removeItem(DRAFT_KEY);
-        else localStorage.setItem(DRAFT_KEY, text);
+        else localStorage.setItem(DRAFT_KEY, JSON.stringify({ base: hash(original), text }));
       } catch { /* storage blocked */ }
       updateStatus();
     }, 300);
@@ -170,6 +175,12 @@
     if (data.platforms.filter(x => (x.name || "").trim().toLowerCase() === (p.name || "").trim().toLowerCase()).length > 1) out.push("Another platform has the same name.");
     if (!p.added) out.push("No \"added\" date (it will count as newest).");
     if (!(p.items || []).length) out.push("No bullet points yet.");
+    // A normal bullet after a product heading shows up looking like part of that product.
+    (p.items || []).forEach((it, i) => {
+      const prev = p.items.slice(0, i).reverse().find(x => x.title !== undefined);
+      if (it.title === undefined && prev && (it.text || "").trim())
+        out.push(`Bullet ${i + 1} comes after the heading "${prev.title || "(no name)"}", so on the page it looks like part of it. If it's a new product, click "Make heading"; if it's general info, move it to General notes.`);
+    });
     const walk = (items, path) => (items || []).forEach((it, i) => {
       const where = `${path}${i + 1}`;
       if (!(it.text || "").trim() && !(it.title || "").trim() && !(it.links || []).length && !(it.items || []).length) out.push(`Bullet ${where} is empty.`);
@@ -180,7 +191,9 @@
         } else if (!isUrl(l.url)) {
           out.push(`Bullet ${where}: ${KINDS[l.kind].label} "${l.url || "(empty)"}" doesn't look like a web address.`);
         } else if (l.kind === "youtube" && !/youtu\.?be/i.test(l.url)) {
-          out.push(`Bullet ${where}: that isn't a YouTube link; use "Video link (other site)" instead.`);
+          out.push(/\.(mp4|webm|mov)(\?|$)/i.test(l.url)
+            ? `Bullet ${where}: that's a direct video file, not YouTube; use "Video file" so it plays on the page.`
+            : `Bullet ${where}: that isn't a YouTube link; use "Video link (other site)" instead.`);
         } else if (l.kind === "video" && !/\.(mp4|webm|mov)(\?|$)/i.test(l.url)) {
           out.push(`Bullet ${where}: a video file link should end in .mp4; for a video on another website use "Video link (other site)".`);
         }
@@ -290,20 +303,27 @@
         <input data-f="caliber" list="caliber-list" value="${esc((p.caliber || []).join(", "))}" placeholder="9mm, .45 ACP">
         <datalist id="caliber-list">${allCalibers().map(c => `<option value="${esc(c)}">`).join("")}</datalist>
       </label>
+      <label class="block">General notes <small>(one per line; info about the whole platform, shown in a box at the top)</small>
+        <textarea data-f="notes" rows="3" placeholder="e.g. Many 5.56 setups need an H2/H3 buffer to prevent bolt bounce">${esc((p.notes || []).join("\n"))}</textarea>
+      </label>
       <h3 class="sec">Bullet points</h3>
+      <p class="hint">A <b>product heading</b> (like "CAMSET 3P-15") is a bold name with its own buttons and bullets underneath. Use <b>+ Add product heading</b> for a new product, or <b>Make heading</b> on a bullet.</p>
       <div class="items" data-path=""></div>
       <button type="button" class="ed-btn" data-act="add-item" data-path="">+ Add bullet</button>
-      <button type="button" class="ed-btn" data-act="add-group" data-path="" title="Bold sub-heading with its own bullets, like AR-15 &quot;Super Safety&quot;">+ Add sub-heading group</button>
+      <button type="button" class="ed-btn" data-act="add-group" data-path="" title="Bold product name with its own buttons and bullets, like AR-15 &quot;CAMSET 3P-15&quot;">+ Add product heading</button>
     `;
     f.querySelector('.items[data-path=""]').innerHTML = p.items.map((it, i) => itemForm(it, String(i), 0)).join("");
     renderWarnings();
   };
 
   const itemForm = (it, path, depth) => `
-    <div class="item${it.note ? " is-note" : ""}" data-path="${path}">
+    <div class="item${it.note ? " is-note" : ""}${it.title !== undefined ? " is-heading" : ""}" data-path="${path}">
       <div class="item-head">
         <span class="item-num">${path.split(".").map(n => Number(n) + 1).join(".")}</span>
-        ${it.title !== undefined ? `<input class="title-input" data-i="title" value="${esc(it.title)}" placeholder="Sub-heading (bold), e.g. Super Safety">` : ""}
+        ${it.title !== undefined ? `<span class="kind-tag">Product heading</span><input class="title-input" data-i="title" value="${esc(it.title)}" placeholder="Product / option name, e.g. CAMSET 3P-15">` : ""}
+        ${depth === 0 ? (it.title !== undefined
+          ? '<button type="button" class="ed-btn sm" data-act="to-bullet" title="Turn this heading back into a normal bullet">Make normal bullet</button>'
+          : '<button type="button" class="ed-btn sm" data-act="to-heading" title="Turn this bullet into a bold product heading (its text becomes the name)">Make heading</button>') : ""}
         <label class="check small"><input type="checkbox" data-i="note"${it.note ? " checked" : ""}> In-development note</label>
         <span class="row-tools">
           <button type="button" class="ed-btn sm" data-act="item-up" title="Move up">↑</button>
@@ -349,6 +369,7 @@
       const f = t.dataset.f;
       if (f === "caliber") current.caliber = t.value.split(",").map(s => s.trim()).filter(Boolean);
       else if (f === "hidden") current.hidden = t.checked;
+      else if (f === "notes") current.notes = t.value.split("\n").map(s => s.trim()).filter(Boolean);
       else current[f] = t.value;
     } else if (t.dataset.type) {
       current.type = Object.keys(TYPES).filter(k => $("form").querySelector(`[data-type="${k}"]`).checked);
@@ -437,6 +458,16 @@
     } else if (act === "add-link") {
       const it = itemAt(path);
       (it.links = it.links || []).push({ kind: "youtube", label: KINDS.youtube.def, url: "" });
+    } else if (act === "to-heading") {
+      const it = itemAt(path);
+      const name = (it.text || "").replace(/<[^>]*>/g, "").trim();
+      it.title = name;
+      it.text = name === (it.text || "").trim() ? "" : it.text;   // keep text only if it had links/markup
+      it.items = it.items || [];
+    } else if (act === "to-bullet") {
+      const it = itemAt(path);
+      it.text = [it.title, it.text].map(s => (s || "").trim()).filter(Boolean).join(" ");
+      delete it.title;
     } else if (act === "add-sub") {
       const it = itemAt(path);
       (it.items = it.items || []).push({ text: "", links: [] });
@@ -560,12 +591,26 @@
     const baseText = fileTextOf(base);
     let draft = null;
     try { draft = localStorage.getItem(DRAFT_KEY); } catch { /* ignore */ }
-    if (draft && draft !== baseText) {
-      try {
-        start(parseFile(draft), baseText);
-        toast("Restored your unsaved changes from last time.");
-      } catch { start(base, baseText); }
+    let saved = null;
+    try { saved = draft && draft.startsWith("{\"base\"") ? JSON.parse(draft) : draft && { base: null, text: draft }; } catch { /* ignore */ }
+    if (saved && saved.text !== baseText) {
+      // The file may have been changed since the draft was made (saved from here, edited on GitHub, ...).
+      const sameBase = saved.base === hash(baseText);
+      const ok = sameBase || confirm(
+        "You have unsaved editor changes from before, but the page's file has been updated since then.\n\n" +
+        "OK = keep working on your old unsaved copy (saving it would undo the newer changes).\n" +
+        "Cancel = throw the old copy away and start from the current file (recommended).");
+      if (ok) {
+        try {
+          start(parseFile(saved.text), baseText);
+          toast("Restored your unsaved changes from last time.");
+        } catch { start(base, baseText); }
+      } else {
+        try { localStorage.removeItem(DRAFT_KEY); } catch { /* ignore */ }
+        start(base, baseText);
+      }
     } else {
+      if (saved) try { localStorage.removeItem(DRAFT_KEY); } catch { /* ignore */ }   // draft already matches the file
       start(base, baseText);
     }
   }

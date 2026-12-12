@@ -142,6 +142,12 @@
     return html;
   };
 
+  // Platform-wide info shown in its own box at the top of the card.
+  const notesHtml = notes => {
+    const list = (notes || []).map(n => String(n).trim()).filter(Boolean);
+    return list.length ? `<div class="general-notes"><span class="general-notes-title">General notes</span><ul>${list.map(n => `<li>${safeHtml(n)}</li>`).join("")}</ul></div>` : "";
+  };
+
   const colFor = { released: document.querySelector(".column-left"), dev: document.querySelector(".column-right") };
   (DATA.platforms || []).forEach(p => {
     if (p.hidden || !p.name) return;
@@ -154,7 +160,7 @@
     if (p.type && p.type.length) h3.dataset.type = [].concat(p.type).join(",");
     if (p.caliber && p.caliber.length) h3.dataset.caliber = [].concat(p.caliber).join(", ");
     const body = document.createElement("div");
-    body.innerHTML = bodyHtml(p.items, p.name);
+    body.innerHTML = notesHtml(p.notes) + bodyHtml(p.items, p.name);
     card.append(h3, body);
     col.append(card);
   });

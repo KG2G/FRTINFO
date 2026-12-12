@@ -122,7 +122,7 @@ body.editor { height: 100vh; display: flex; flex-direction: column; }
 .types { min-width: 0; border: 1px solid var(--border); border-radius: 8px; padding: 6px 12px 8px; margin: 0 0 10px; display: flex; flex-wrap: wrap; gap: 4px 16px; }
 .types legend { font-size: 0.8rem; color: var(--fg-soft); padding: 0 4px; }
 .block { display: block; margin-bottom: 12px; }
-.block input { display: block; width: 100%; margin-top: 4px; }
+.block input, .block textarea { display: block; width: 100%; margin-top: 4px; }
 .sec { margin: 18px 0 8px; font-size: 0.95rem; color: var(--fg); }
 
 .item {
@@ -134,6 +134,9 @@ body.editor { height: 100vh; display: flex; flex-direction: column; }
   background: var(--card);
 }
 .item.is-note { border-left-color: var(--accent-yellow); }
+.item.is-heading { border-left-color: var(--accent-blue); }
+.kind-tag { font-size: 0.68rem; font-weight: 700; letter-spacing: 0.05em; text-transform: uppercase; color: var(--accent-blue); }
+.ed-form .hint { font-size: 0.82rem; color: var(--fg-soft); margin: -4px 0 10px; }
 .items.sub { margin: 8px 0 0 14px; }
 .items.sub .item { background: var(--bg-elev); }
 .item-head { display: flex; align-items: center; gap: 8px; margin-bottom: 6px; flex-wrap: wrap; }

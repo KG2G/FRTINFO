@@ -373,6 +373,15 @@ main { max-width: 1400px; margin: 0 auto; padding: 18px 20px 40px; }
 .platform li[style*="list-style"] { list-style: none; }
 .platform ul.links-only { padding-left: 0; margin: 2px 0 4px; }
 .platform .group-text { margin: 2px 0 4px; }
+.platform .general-notes {
+  margin: 4px 0 12px;
+  padding: 8px 12px;
+  border-radius: 8px;
+  border: 1px solid color-mix(in srgb, var(--accent-blue) 35%, transparent);
+  background: color-mix(in srgb, var(--accent-blue) 7%, transparent);
+}
+.platform .general-notes-title { display: block; font-size: 0.75rem; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; color: var(--accent-blue); }
+.platform .general-notes ul { margin: 4px 0 0; }
 .load-error { padding: 24px; text-align: center; color: var(--accent-red); }
 
 .note { color: var(--accent-yellow); }

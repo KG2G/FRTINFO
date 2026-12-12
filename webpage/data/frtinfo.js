@@ -12,6 +12,7 @@
  *     "added": "2026-01-10",           <- date added (YYYY-MM-DD)
  *     "type": ["pistol"],              <- rifle, pistol, pcc, shotgun, lmg
  *     "caliber": ["9mm", ".40"],
+ *     "notes": ["Info about the whole platform."],   <- optional "General notes" box
  *     "items": [                       <- the bullet points
  *       {
  *         "text": "What it is / how it works.",
@@ -41,7 +42,8 @@ window.FRTINFO = {
       "status": "released",
       "added": "2026-01-10",
       "type": ["rifle"],
-      "caliber": ["5.56/.223", ".300 BLK", "9mm", ".22 LR"],
+      "caliber": ["5.56/.223", ".300 BLK", "9mm", ".22 LR", ".40", ".45 ACP", "10mm", "5.7x28", "7.62x39", "5.45x39", "6.5 Grendel", "6.8 SPC", ".224 Valkyrie", ".350 Legend", ".450 Bushmaster", ".458 SOCOM", ".50 Beowulf"],
+      "notes": ["Many .223/5.56 set ups would need a H2/3 buffer to prevent bolt bounce", "AR9 builds should refer to <a href=\"https://blowback9.wordpress.com/\">Blowback9</a> for more information.", "AR22 builds should refer to <a href=\"https://borebuddy.com/\">Borebuddy</a> for more information."],
       "items": [
         {
           "title": "Super Safety",
@@ -288,7 +290,7 @@ window.FRTINFO = {
           ]
         },
         {
-          "text": "Franklin Armory FAST Trigger",
+          "title": "Franklin Armory FAST Trigger",
           "links": [
             {"kind": "link", "label": "Show Product Link", "url": "https://franklinarmory.com/shop/triggers/franklin-armory-fast-trigger/"},
             {"kind": "youtube", "label": "Show Footage", "url": "https://www.youtube.com/watch?v=TAK8Ti7bNfI"}
@@ -297,10 +299,7 @@ window.FRTINFO = {
             {"text": "Three position with traditional lever selector"},
             {"text": "Requires full auto/M16 profile BCG"}
           ]
-        },
-        {"text": "Many .223/5.56 set ups would need a H2/3 buffer to prevent bolt bounce"},
-        {"text": "AR9 builds should refer to <a href=\"https://blowback9.wordpress.com/\">Blowback9</a> for more information."},
-        {"text": "AR22 builds should refer to <a href=\"https://borebuddy.com/\">Borebuddy</a> for more information."}
+        }
       ]
     },
     {
@@ -500,7 +499,7 @@ window.FRTINFO = {
           "text": "A few places for purchase, hole drilled into stock is required to allow for super safety compatibility.",
           "links": [
             {"kind": "youtube", "label": "Show Footage", "url": "https://youtu.be/CHk3Q88GMPs"},
-            {"kind": "link", "label": "Show Product Link123", "url": "https://www.augfrt.com/"}
+            {"kind": "link", "label": "Show Product Link", "url": "https://www.augfrt.com/"}
           ]
         },
         {
