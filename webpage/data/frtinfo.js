@@ -31,6 +31,7 @@
  *   },
  *
  * Optional: "title" on an item makes a bold sub-heading (like AR-15 "Super Safety"),
+ * "added": "YYYY-MM-DD" on a top-level item marks a product added later (NEW badge + What's new),
  * "items" inside an item makes sub-bullets, "hidden": true on a platform hides it.
  * Text may contain simple links: <a href="https://...">name</a>
  * Watch the commas: every entry in a list except the last one ends with a comma.
@@ -291,6 +292,7 @@ window.FRTINFO = {
         },
         {
           "title": "Franklin Armory FAST Trigger",
+          "added": "2026-12-12",
           "links": [
             {"kind": "link", "label": "Show Product Link", "url": "https://franklinarmory.com/shop/triggers/franklin-armory-fast-trigger/"},
             {"kind": "youtube", "label": "Show Footage", "url": "https://www.youtube.com/watch?v=TAK8Ti7bNfI"}
@@ -2262,7 +2264,7 @@ window.FRTINFO = {
       "status": "dev",
       "added": "2026-11-26",
       "type": ["pistol"],
-      "caliber": ["5.7x28", "22WMR"],
+      "caliber": ["5.7x28", ".22 WMR"],
       "items": [
         {
           "text": "In development by excess_arms on IG",

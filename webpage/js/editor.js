@@ -68,6 +68,7 @@
  *   },
  *
  * Optional: "title" on an item makes a bold sub-heading (like AR-15 "Super Safety"),
+ * "added": "YYYY-MM-DD" on a top-level item marks a product added later (NEW badge + What's new),
  * "items" inside an item makes sub-bullets, "hidden": true on a platform hides it.
  * Text may contain simple links: <a href="https://...">name</a>
  * Watch the commas: every entry in a list except the last one ends with a comma.
@@ -106,6 +107,11 @@
     if (links.length) o.links = links;
     const items = (it.items || []).map(tidyItem).filter(x => Object.keys(x).length);
     if (items.length) o.items = items;
+    // Date a product was added to an existing platform (top-level bullets/headings only).
+    if (/^\d{4}-\d{2}-\d{2}$/.test(it.added || "") && Object.keys(o).length) {
+      const { title, ...rest } = o;
+      return title !== undefined ? { title, added: it.added, ...rest } : { added: it.added, ...rest };
+    }
     return o;
   };
   const tidyPlatform = p => {
@@ -254,6 +260,9 @@
 
   const allCalibers = () => [...new Set(data.platforms.flatMap(p => p.caliber || []))].sort((a, b) => a.localeCompare(b, undefined, { numeric: true }));
 
+  // New bullets/products on an existing platform get today's date (for What's new).
+  const newDate = () => (current.added && current.added < today() ? { added: today() } : {});
+
   const select = p => {
     current = p;
     renderForm();
@@ -325,6 +334,7 @@
           ? '<button type="button" class="ed-btn sm" data-act="to-bullet" title="Turn this heading back into a normal bullet">Make normal bullet</button>'
           : '<button type="button" class="ed-btn sm" data-act="to-heading" title="Turn this bullet into a bold product heading (its text becomes the name)">Make heading</button>') : ""}
         <label class="check small"><input type="checkbox" data-i="note"${it.note ? " checked" : ""}> In-development note</label>
+        ${depth === 0 ? `<label class="check small" title="When this was added. Products newer than the platform show a NEW badge and appear in What's new. Leave empty for older entries."><span>Added</span><input type="date" class="item-date" data-i="added" value="${esc(it.added || "")}"></label>` : ""}
         <span class="row-tools">
           <button type="button" class="ed-btn sm" data-act="item-up" title="Move up">↑</button>
           <button type="button" class="ed-btn sm" data-act="item-down" title="Move down">↓</button>
@@ -445,9 +455,9 @@
       changed();
       return;
     } else if (act === "add-item") {
-      current.items.push({ text: "", links: [] });
+      current.items.push({ ...newDate(), text: "", links: [] });
     } else if (act === "add-group") {
-      current.items.push({ title: "", text: "", links: [], items: [{ text: "", links: [] }] });
+      current.items.push({ title: "", ...newDate(), text: "", links: [], items: [{ text: "", links: [] }] });
     } else if (act === "item-up" || act === "item-down") {
       const arr = listOf(path), i = Number(path.split(".").pop());
       move(arr, i, act === "item-up" ? -1 : 1);

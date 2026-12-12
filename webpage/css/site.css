@@ -221,6 +221,10 @@ main { max-width: 1400px; margin: 0 auto; padding: 18px 20px 40px; }
 .wn-item .dot { width: 7px; height: 7px; border-radius: 50%; background: var(--accent-green); }
 .wn-item--dev .dot { background: var(--accent-yellow); }
 .wn-when { color: var(--fg-soft); font-size: 0.78rem; }
+.wn-in { color: var(--fg-soft); font-size: 0.78rem; }
+.badge-item { font-size: 0.62rem; padding: 0 6px; vertical-align: 2px; }
+@keyframes flash { from { background: color-mix(in srgb, var(--accent-orange) 30%, transparent); } to { background: transparent; } }
+.flash { animation: flash 2s ease-out; border-radius: 6px; }
 
 .panels { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; align-items: start; }
 .panels details {

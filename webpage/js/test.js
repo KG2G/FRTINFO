@@ -119,21 +119,32 @@
     }).join("") + ok.map(() => '<div class="video-embed" hidden></div>').join("");
   };
 
-  const itemHtml = (it, title) => {
+  // Products added to an existing platform carry their own date ("added"); mark them for
+  // the NEW badge and "What's new". Name = heading, or the start of the bullet text.
+  const plain = html => { const d = document.createElement("div"); d.innerHTML = html; return d.textContent.replace(/\s+/g, " ").trim(); };
+  const shortName = it => {
+    if (it.title) return it.title.trim();
+    const words = plain(it.text || "").split(" ");
+    return words.slice(0, 6).join(" ") + (words.length > 6 ? "…" : "");
+  };
+  const addedAttrs = it => (/^\d{4}-\d{2}-\d{2}$/.test(it.added || "")
+    ? ` data-item-added="${esc(it.added)}" data-item-name="${esc(shortName(it))}"` : "");
+
+  const itemHtml = (it, title, top = false) => {
     const text = safeHtml(it.text || "");
     const btns = buttonsHtml(it.links, title);
     const inner = text + (text && btns ? "<br>" : "") + btns;
     const sub = it.items && it.items.length ? `<ul>${it.items.map(x => itemHtml(x, title)).join("")}</ul>` : "";
-    return `<li>${it.note ? `<span class="note">${inner}</span>` : inner}${sub}</li>`;
+    return `<li${top ? addedAttrs(it) : ""}>${it.note ? `<span class="note">${inner}</span>` : inner}${sub}</li>`;
   };
 
   const bodyHtml = (items, title) => {
     let html = "", pending = [];
-    const flush = () => { if (pending.length) html += `<ul>${pending.map(x => itemHtml(x, title)).join("")}</ul>`; pending = []; };
+    const flush = () => { if (pending.length) html += `<ul>${pending.map(x => itemHtml(x, title, true)).join("")}</ul>`; pending = []; };
     (items || []).forEach(it => {
       if (!it.title) { pending.push(it); return; }
       flush();
-      html += `<b>- ${esc(it.title)}</b>`;
+      html += `<b${addedAttrs(it)}>- ${esc(it.title)}</b>`;
       if (it.links && it.links.length) html += `<ul class="links-only"><li style="list-style: none;">${buttonsHtml(it.links, title)}</li></ul>`;
       if (it.text) html += `<div class="group-text">${safeHtml(it.text)}</div>`;
       if (it.items && it.items.length) html += `<ul>${it.items.map(x => itemHtml(x, title)).join("")}</ul>`;
@@ -250,10 +261,24 @@
         h3.after(tags);
       }
 
+      // Products added later than the platform itself (own "added" date).
+      const platformTime = addedOk ? added.getTime() : -Infinity;
+      const products = [...card.querySelectorAll("[data-item-added]")].map(el => {
+        const t = new Date(el.dataset.itemAdded + "T00:00:00").getTime();
+        return { el, name: el.dataset.itemName, added: t };
+      }).filter(p => !isNaN(p.added) && p.added > platformTime);
+      products.forEach(p => {
+        if (daysAgo(p.added) > NEW_DAYS) return;
+        const badge = Object.assign(document.createElement("span"), { className: "badge-new badge-item", textContent: "New", title: `Added ${fmtDate(new Date(p.added))}` });
+        if (p.el.tagName === "B") p.el.append(" ", badge); else p.el.prepend(badge, " ");
+      });
+      const latest = Math.max(addedOk ? added.getTime() : -Infinity, ...products.map(p => p.added));
+
       cards.push({
-        card, name, id, kind: col.kind, text, visible, words, body, types, calibers,
+        card, name, id, kind: col.kind, text, visible, words, body, types, calibers, products,
         order: cards.length,
         added: addedOk ? added.getTime() : Infinity,
+        latest: isFinite(latest) ? latest : Infinity,     // newest of platform + its products
         toggle: h3.querySelector(".collapse-toggle"),
         matchCount: meta.querySelector(".match-count"),
       });
@@ -517,12 +542,31 @@
   });
   const chipFor = id => index.querySelector(`[data-for="${id}"]`);
 
-  const newest = cards.filter(c => c.added !== Infinity).sort((a, b) => b.added - a.added).slice(0, WHATS_NEW_COUNT);
+  // Newest platforms and newest products (added to an existing platform), mixed by date.
+  const newest = [
+    ...cards.filter(c => c.added !== Infinity).map(c => ({ c, added: c.added })),
+    ...cards.flatMap(c => c.products.map(p => ({ c, p, added: p.added }))),
+  ].sort((a, b) => b.added - a.added).slice(0, WHATS_NEW_COUNT);
   if (newest.length) {
-    $("wn-list").innerHTML = newest.map(c =>
-      `<a class="wn-item wn-item--${c.kind}" href="#${c.id}"><span class="dot"></span><span class="wn-name">${esc(c.name)}</span>` +
-      `<span class="wn-when">${c.kind === "dev" ? "In dev · " : ""}${esc(ago(c.added))}</span></a>`).join("");
+    $("wn-list").innerHTML = newest.map((n, k) =>
+      `<a class="wn-item wn-item--${n.c.kind}" href="#${n.c.id}"${n.p ? ` data-wn="${k}"` : ""}><span class="dot"></span>` +
+      (n.p ? `<span class="wn-name">${esc(n.p.name)}</span><span class="wn-in">in ${esc(n.c.name)}</span>`
+           : `<span class="wn-name">${esc(n.c.name)}</span>`) +
+      `<span class="wn-when">${n.c.kind === "dev" ? "In dev · " : ""}${esc(ago(n.added))}</span></a>`).join("");
     $("whats-new").hidden = false;
+    // Product entries: open the platform and scroll to the product itself.
+    $("wn-list").addEventListener("click", e => {
+      const a = e.target.closest("[data-wn]");
+      if (!a) return;
+      e.preventDefault();
+      const { c, p } = newest[Number(a.dataset.wn)];
+      reveal(c.id);
+      history.replaceState(null, "", `#${c.id}`);
+      p.el.scrollIntoView({ block: "center" });
+      p.el.classList.remove("flash");
+      void p.el.offsetWidth;
+      p.el.classList.add("flash");
+    });
   }
 
   /* ======================================================================
@@ -585,7 +629,7 @@
 
   const sorters = {
     page: (a, b) => a.order - b.order,
-    newest: (a, b) => b.added - a.added || a.order - b.order,
+    newest: (a, b) => b.latest - a.latest || a.order - b.order,
     oldest: (a, b) => a.added - b.added || a.order - b.order,
     az: (a, b) => a.name.localeCompare(b.name, undefined, { numeric: true, sensitivity: "base" }),
     za: (a, b) => b.name.localeCompare(a.name, undefined, { numeric: true, sensitivity: "base" }),
