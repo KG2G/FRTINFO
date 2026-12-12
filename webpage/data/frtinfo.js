@@ -2188,6 +2188,7 @@ window.FRTINFO = {
       "name": "HK SP7 | Tommybuilt T7/NT7",
       "status": "dev",
       "added": "2026-08-10",
+      "caliber": ["4.6×30mm"],
       "items": [
         {
           "text": "3 position FRT in development by Dark Star Defense.",
