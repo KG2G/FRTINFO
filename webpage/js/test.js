@@ -227,7 +227,9 @@
       h3.innerHTML =
         `<button type="button" class="collapse-toggle" aria-expanded="true" aria-controls="${id}-body">` +
         `<span class="chev" aria-hidden="true"></span><span class="name">${esc(name)}</span></button>` +
-        `<a class="anchor" href="#${id}" title="Copy link to this platform" aria-label="Copy link to ${esc(name)}">#</a>`;
+        (PREVIEW
+          ? `<a class="anchor" href="#${id}" title="Edit this platform" aria-label="Edit ${esc(name)}">#</a>`
+          : `<a class="anchor" href="#${id}" title="Copy link to this platform" aria-label="Copy link to ${esc(name)}">#</a>`);
 
       // Hidden ✎ in the card's bottom-right corner: shows only when the mouse is right on it.
       // Opens this platform in the editor (not shown inside the editor's own preview).
@@ -321,6 +323,11 @@
     const a = e.target.closest(".platform-title .anchor");
     if (!a) return;
     e.preventDefault();
+    if (PREVIEW) {
+      // Inside the editor's preview: "#" opens this platform in the editor instead.
+      window.parent.postMessage({ type: "frtinfo-edit", name: a.closest(".platform").querySelector(".platform-title .name").textContent }, "*");
+      return;
+    }
     const url = location.href.split("#")[0].split("?")[0] + a.getAttribute("href");
     history.replaceState(null, "", a.getAttribute("href"));
     toast((await copy(url)) ? "Link copied" : url);
@@ -833,6 +840,7 @@
    * Start: normally from data/frtinfo.js; in preview mode, from editor.html
    * ==================================================================== */
   if (PREVIEW) {
+    document.documentElement.classList.add("is-preview");   // "#" always visible: click to edit
     let started = false;
     window.addEventListener("message", e => {
       if (started || !e.data || e.data.type !== "frtinfo-preview") return;

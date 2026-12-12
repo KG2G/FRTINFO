@@ -555,6 +555,15 @@
     if (e.source === frame.contentWindow && e.data?.type === "frtinfo-preview-ready") {
       frame.contentWindow.postMessage({ type: "frtinfo-preview", data: { platforms: data.platforms.map(tidyPlatform) }, focus: current?.name?.trim() }, "*");
     }
+    // "#" clicked in the preview: open that platform here.
+    if (e.source === frame.contentWindow && e.data?.type === "frtinfo-edit") {
+      const p = data.platforms.find(x => (x.name || "").trim() === String(e.data.name || "").trim());
+      if (!p) return;
+      if (window.innerWidth <= 1100) setPreview(false);   // small screens: preview covers the form
+      select(p);
+      $("list").querySelector(".list-row.is-current")?.scrollIntoView({ block: "nearest" });
+      $("form").scrollTop = 0;
+    }
   });
   $("btn-preview").addEventListener("click", () => setPreview(!previewOn));
   $("btn-close-preview").addEventListener("click", () => setPreview(false));   // small screens: preview is full-screen
