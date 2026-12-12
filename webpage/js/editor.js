@@ -667,6 +667,13 @@
     }
   }
   setUploadLinks();
+  // Opened from a ✎ on the page: jump straight to that platform.
+  const wanted = new URLSearchParams(location.search).get("edit");
+  const target = wanted && data.platforms.find(p => (p.name || "").trim() === wanted.trim());
+  if (target) {
+    select(target);
+    $("list").querySelector(".list-row.is-current")?.scrollIntoView({ block: "center" });
+  }
   setPreview(previewOn);
   requestAnimationFrame(() => document.documentElement.classList.remove("preload"));
 })();
