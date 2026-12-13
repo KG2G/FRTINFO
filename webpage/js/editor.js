@@ -308,6 +308,85 @@
     box.innerHTML = list.length ? `<b>Check:</b><ul>${list.map(x => `<li>${esc(x)}</li>`).join("")}</ul>` : "";
   };
 
+  /* ---------------------------------------------------------------- calibers
+   * Tags with ✕, plus a box that suggests calibers already on the site as you type.
+   * A new caliber is offered in the list's style: ".45 ACP", ".300 BLK", "5.7x28", "10mm", "12 ga". */
+  // Other names people type for calibers already on the list.
+  const CAL_ALIASES = {
+    "556": "556/223", "556nato": "556/223", "223": "556/223", "223rem": "556/223", "223remington": "556/223", "556x45": "556/223", "556223": "556/223",
+    "9x19": "9mm", "9mmluger": "9mm", "9mmpara": "9mm", "9mmparabellum": "9mm", "9luger": "9mm",
+    "40sw": "40", "40s&w": "40", "40cal": "40", "45auto": "45acp", "45": "45acp", "380auto": "380acp", "380": "380acp",
+    "308win": "308", "762x51": "308", "762nato": "308", "22": "22lr", "12gauge": "12ga", "12g": "12ga",
+  };
+  const calKey = c => {
+    const k = c.toLowerCase().replace(/×/g, "x").replace(/creedmo+re?|creedmoor/g, "cm").replace(/blackout/g, "blk")
+      .replace(/(\d)x(\d+)mm\b/g, "$1x$2").replace(/gauge/g, "ga").replace(/[\s.]/g, "");
+    return CAL_ALIASES[k] || k;
+  };
+  const calStyle = raw => {
+    let c = raw.trim().replace(/\s+/g, " ").replace(/×/g, "x");
+    c = c.replace(/(\d)\s*[xX]\s*(\d+)\s*mm\b/g, "$1x$2").replace(/(\d)\s*[xX]\s*(\d)/g, "$1x$2");   // 4.6 × 30mm -> 4.6x30
+    c = c.replace(/^(\d+)\s*mm$/i, "$1mm");                                   // 10 MM -> 10mm
+    c = c.replace(/^(\d+)\s*(?:ga|gauge|g)$/i, "$1 ga");                      // 12g / 12 gauge -> 12 ga
+    c = c.replace(/creedmo+re?|creedmoor/i, "CM");
+    const m = /^\.?(\d{2,3})\s*([a-z][a-z ]*)$/i.exec(c);                        // 45acp / 300 blk -> .45 ACP / .300 BLK
+    if (m && !/^(ga|mm)$/i.test(m[2].trim())) {
+      const word = m[2].trim();
+      c = `.${m[1]} ${word.length <= 4 ? word.toUpperCase() : word.replace(/\b\w/g, ch => ch.toUpperCase())}`;
+    }
+    return c;
+  };
+  const calMatches = q => {
+    const chosen = new Set((current.caliber || []).map(calKey));
+    const all = allCalibers().filter(c => !chosen.has(calKey(c)));
+    const k = calKey(q);
+    if (!k) return all;
+    return [...all.filter(c => calKey(c).startsWith(k)), ...all.filter(c => !calKey(c).startsWith(k) && calKey(c).includes(k))];
+  };
+  let calActive = 0;
+  const renderCalChips = () => {
+    const box = $("form").querySelector(".cal-chips");
+    if (box) box.innerHTML = (current.caliber || []).map((c, i) =>
+      `<span class="cal-chip">${esc(c)}<button type="button" data-act="cal-del" data-i="${i}" title="Remove ${esc(c)}" aria-label="Remove ${esc(c)}">✕</button></span>`).join("");
+  };
+  const renderCalMenu = () => {
+    const input = $("form").querySelector(".cal-input"), menu = $("cal-menu");
+    if (!input || !menu) return;
+    const q = input.value.trim();
+    const list = calMatches(q).slice(0, 8);
+    const exact = q && allCalibers().some(c => calKey(c) === calKey(q));
+    const opts = list.map(c => ({ value: c, html: esc(c) }));
+    if (q && !exact) {
+      const styled = calStyle(q);
+      opts.push({ value: styled, html: `Add new: <b>${esc(styled)}</b>${styled !== q ? ` <small>(you typed “${esc(q)}”)</small>` : ""}`, isNew: true });
+    }
+    if (document.activeElement !== input || !opts.length) { menu.hidden = true; return; }
+    calActive = Math.min(calActive, opts.length - 1);
+    menu.innerHTML = opts.map((o, i) =>
+      `<div class="cal-opt${i === calActive ? " active" : ""}${o.isNew ? " new" : ""}" role="option" data-value="${esc(o.value)}">${o.html}</div>`).join("") +
+      (q && !exact ? '<div class="cal-tip">Style: <b>.45 ACP</b>, <b>.300 BLK</b>, <b>5.7x28</b>, <b>10mm</b>, <b>12 ga</b>. Pick an existing one if it\'s the same caliber.</div>' : "");
+    menu.hidden = false;
+  };
+  const addCaliber = value => {
+    const v = value.trim();
+    const input = $("form").querySelector(".cal-input");
+    if (!v) return;
+    if ((current.caliber || []).some(c => calKey(c) === calKey(v))) {
+      input.value = "";
+      renderCalMenu();
+      toast(`${resolveCaliber(v)} is already added.`);
+      return;
+    }
+    current.caliber = [...(current.caliber || []), v];
+    input.value = "";
+    calActive = 0;
+    renderCalChips();
+    renderCalMenu();
+    changed();
+  };
+  // Typed text -> existing spelling if there is one, otherwise the tidied new spelling.
+  const resolveCaliber = q => allCalibers().find(c => calKey(c) === calKey(q)) || calStyle(q);
+
   const renderForm = () => {
     const f = $("form");
     const p = current;
@@ -336,10 +415,13 @@
       <fieldset class="types"><legend>Type</legend>
         ${Object.entries(TYPES).map(([k, v]) => `<label class="check"><input type="checkbox" data-type="${k}"${(p.type || []).includes(k) ? " checked" : ""}> ${v}</label>`).join("")}
       </fieldset>
-      <label class="block">Calibers <small>(separate with commas)</small>
-        <input data-f="caliber" list="caliber-list" value="${esc((p.caliber || []).join(", "))}" placeholder="9mm, .45 ACP">
-        <datalist id="caliber-list">${allCalibers().map(c => `<option value="${esc(c)}">`).join("")}</datalist>
-      </label>
+      <div class="block cal-block">Calibers <small>(type to pick from the list, Enter to add)</small>
+        <div class="cal-field">
+          <span class="cal-chips"></span>
+          <input class="cal-input" placeholder="Add caliber…" autocomplete="off" aria-label="Add caliber" aria-autocomplete="list" aria-controls="cal-menu">
+        </div>
+        <div class="cal-menu" id="cal-menu" role="listbox" hidden></div>
+      </div>
       <label class="block">General notes <small>(one per line; info about the whole platform, shown in a box at the top)</small>
         <textarea data-f="notes" rows="3" placeholder="e.g. Many 5.56 setups need an H2/H3 buffer to prevent bolt bounce">${esc((p.notes || []).join("\n"))}</textarea>
       </label>
@@ -350,6 +432,7 @@
       <button type="button" class="ed-btn" data-act="add-group" data-path="" title="Bold product name with its own buttons and bullets, like AR-15 &quot;CAMSET 3P-15&quot;">+ Add product heading</button>
     `;
     f.querySelector('.items[data-path=""]').innerHTML = p.items.map((it, i) => itemForm(it, String(i), 0)).join("");
+    renderCalChips();
     renderWarnings();
   };
 
@@ -403,10 +486,10 @@
   $("form").addEventListener("input", e => {
     const t = e.target;
     if (!current) return;
+    if (t.classList.contains("cal-input")) { calActive = 0; renderCalMenu(); return; }
     if (t.dataset.f) {
       const f = t.dataset.f;
-      if (f === "caliber") current.caliber = t.value.split(",").map(s => s.trim()).filter(Boolean);
-      else if (f === "hidden") current.hidden = t.checked;
+      if (f === "hidden") current.hidden = t.checked;
       else if (f === "notes") current.notes = t.value.split("\n").map(s => s.trim()).filter(Boolean);
       else current[f] = t.value;
     } else if (t.dataset.type) {
@@ -439,21 +522,6 @@
   // Video file: a bare file name becomes the full Footage link when you leave the box.
   $("form").addEventListener("change", e => {
     const t = e.target;
-    if (t.dataset.f === "caliber" && current) {
-      // Match spellings already used elsewhere (".45ACP" -> ".45 ACP", "300BLK" -> ".300 BLK", "5.7×28" -> "5.7x28").
-      const key = c => c.toLowerCase().replace(/×/g, "x").replace(/creedmo+re?|creedmoor/g, "cm").replace(/blackout/g, "blk").replace(/[\s.]/g, "");
-      const known = new Map(data.platforms.filter(p => p !== current).flatMap(p => p.caliber || []).map(c => [key(c), c]));
-      // Unknown calibers: plain "x" and no "mm" after a size pair, like the rest of the list ("4.6×30mm" -> "4.6x30").
-      const tidy = c => c.replace(/(\d)\s*[×xX]\s*(\d+)\s*mm\b/g, "$1x$2").replace(/×/g, "x");
-      const fixed = [...new Set(current.caliber.map(c => known.get(key(c)) || tidy(c)))];
-      if (fixed.join() !== current.caliber.join()) {
-        current.caliber = fixed;
-        t.value = fixed.join(", ");
-        changed();
-        toast("Matched caliber spelling to the existing list.");
-      }
-      return;
-    }
     if (t.dataset.l !== "url") return;
     const it = itemAt(t.closest(".item").dataset.path);
     const l = it.links[Number(t.closest(".link").dataset.j)];
@@ -477,10 +545,57 @@
     } else if (a) a.remove();
   });
 
+  // Caliber box: keyboard, focus and picking from the list.
+  $("form").addEventListener("keydown", e => {
+    const t = e.target;
+    if (!t.classList.contains("cal-input") || !current) return;
+    const opts = [...$("cal-menu").querySelectorAll(".cal-opt")];
+    if (e.key === "ArrowDown" || e.key === "ArrowUp") {
+      e.preventDefault();
+      if (!opts.length) return;
+      calActive = (calActive + (e.key === "ArrowDown" ? 1 : -1) + opts.length) % opts.length;
+      renderCalMenu();
+    } else if (e.key === "Enter" || e.key === "," || e.key === "Tab") {
+      const q = t.value.trim();
+      const pick = !$("cal-menu").hidden && opts[calActive] ? opts[calActive].dataset.value : q && resolveCaliber(q);
+      if (!pick || (e.key === "Tab" && !q)) return;      // Tab with nothing typed: move on normally
+      e.preventDefault();
+      addCaliber(pick);
+    } else if (e.key === "Escape") {
+      $("cal-menu").hidden = true;
+    } else if (e.key === "Backspace" && !t.value && current.caliber?.length) {
+      current.caliber = current.caliber.slice(0, -1);
+      renderCalChips();
+      renderCalMenu();
+      changed();
+    }
+  });
+  $("form").addEventListener("focusin", e => { if (e.target.classList.contains("cal-input")) { calActive = 0; renderCalMenu(); } });
+  $("form").addEventListener("focusout", e => {
+    const t = e.target;
+    if (!t.classList.contains("cal-input")) return;
+    $("cal-menu").hidden = true;
+    if (t.value.trim()) addCaliber(resolveCaliber(t.value));   // don't lose half-typed text
+  });
+  $("form").addEventListener("mousedown", e => {
+    const o = e.target.closest(".cal-opt");
+    if (o) { e.preventDefault(); addCaliber(o.dataset.value); return; }   // keep focus in the box
+    if (e.target.closest(".cal-field") && !e.target.closest("button")) {
+      e.preventDefault();
+      $("form").querySelector(".cal-input").focus();
+    }
+  });
+
   $("form").addEventListener("click", e => {
     const b = e.target.closest("[data-act]");
     if (!b || !current) return;
     const act = b.dataset.act;
+    if (act === "cal-del") {
+      current.caliber = current.caliber.filter((_, i) => i !== Number(b.dataset.i));
+      renderCalChips();
+      changed();
+      return;
+    }
     const itemEl = b.closest(".item");
     const path = itemEl?.dataset.path;
     const sameCol = () => data.platforms.filter(x => (x.status === "dev") === (current.status === "dev"));

@@ -194,3 +194,31 @@ kbd { font: 0.8em ui-monospace, monospace; padding: 1px 5px; border: 1px solid v
 .ed-form input.item-date { padding: 1px 6px; font-size: 0.78rem; }
 a.ed-btn { display: inline-flex; align-items: center; text-decoration: none; }
 a.ed-btn[hidden] { display: none; }
+
+/* Calibers: tags + suggestions */
+.cal-block { position: relative; font-size: 0.85rem; color: var(--fg-soft); }
+.cal-field {
+  display: flex; flex-wrap: wrap; gap: 6px; align-items: center;
+  margin-top: 4px; padding: 5px 8px;
+  background: var(--bg-elev); border: 1px solid var(--border); border-radius: 8px; cursor: text;
+}
+.cal-field:focus-within { border-color: var(--accent-blue); }
+.cal-chips { display: contents; }
+.cal-chip {
+  display: inline-flex; align-items: center; gap: 4px;
+  padding: 1px 4px 1px 10px; border-radius: 999px;
+  background: var(--card); border: 1px solid var(--border); color: var(--fg); font-size: 0.82rem; font-weight: 600;
+}
+.cal-chip button { border: 0; background: transparent; color: var(--fg-soft); cursor: pointer; font-size: 0.75rem; padding: 0 4px; border-radius: 999px; }
+.cal-chip button:hover { color: var(--accent-red); }
+.ed-form input.cal-input { flex: 1 1 120px; min-width: 100px; border: 0; background: transparent; padding: 3px 2px; }
+.cal-menu {
+  position: absolute; left: 0; right: 0; top: 100%; z-index: 20; margin-top: 2px;
+  background: var(--card); border: 1px solid var(--border); border-radius: 8px;
+  box-shadow: 0 8px 24px var(--shadow); max-height: 280px; overflow: auto; padding: 4px;
+}
+.cal-opt { padding: 6px 10px; border-radius: 6px; color: var(--fg); cursor: pointer; font-size: 0.88rem; }
+.cal-opt.active, .cal-opt:hover { background: color-mix(in srgb, var(--accent-blue) 18%, transparent); }
+.cal-opt.new { border-top: 1px dashed var(--border); margin-top: 2px; }
+.cal-opt small { color: var(--fg-soft); }
+.cal-tip { padding: 6px 10px 4px; font-size: 0.75rem; color: var(--fg-soft); }
