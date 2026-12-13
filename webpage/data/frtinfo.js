@@ -2187,6 +2187,7 @@ window.FRTINFO = {
     {
       "name": "HK SP7 | Tommybuilt T7/NT7",
       "status": "dev",
+      "hidden": true,
       "added": "2026-08-10",
       "type": ["pcc"],
       "caliber": ["4.6x30"],
