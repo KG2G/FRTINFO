@@ -443,7 +443,9 @@
       // Match spellings already used elsewhere (".45ACP" -> ".45 ACP", "300BLK" -> ".300 BLK", "5.7×28" -> "5.7x28").
       const key = c => c.toLowerCase().replace(/×/g, "x").replace(/creedmo+re?|creedmoor/g, "cm").replace(/blackout/g, "blk").replace(/[\s.]/g, "");
       const known = new Map(data.platforms.filter(p => p !== current).flatMap(p => p.caliber || []).map(c => [key(c), c]));
-      const fixed = [...new Set(current.caliber.map(c => known.get(key(c)) || c))];
+      // Unknown calibers: plain "x" and no "mm" after a size pair, like the rest of the list ("4.6×30mm" -> "4.6x30").
+      const tidy = c => c.replace(/(\d)\s*[×xX]\s*(\d+)\s*mm\b/g, "$1x$2").replace(/×/g, "x");
+      const fixed = [...new Set(current.caliber.map(c => known.get(key(c)) || tidy(c)))];
       if (fixed.join() !== current.caliber.join()) {
         current.caliber = fixed;
         t.value = fixed.join(", ");

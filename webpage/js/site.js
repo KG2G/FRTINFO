@@ -229,12 +229,13 @@
         `<span class="chev" aria-hidden="true"></span><span class="name">${esc(name)}</span></button>` +
         (PREVIEW
           ? `<a class="anchor" href="#${id}" title="Edit this platform" aria-label="Edit ${esc(name)}">#</a>`
-          : `<a class="anchor" href="#${id}" title="Copy link to this platform" aria-label="Copy link to ${esc(name)}">#</a>`);
+          : `<a class="anchor" href="#${id}" title="Copy link to this platform" aria-label="Copy link to ${esc(name)}">#</a>`) +
+        '<button type="button" class="card-top" title="Back to the top of the page">↑ Top</button>';
 
       // Hidden ✎ in the card's bottom-right corner: shows only when the mouse is right on it.
       // Opens this platform in the editor (not shown inside the editor's own preview).
+      card.style.position = "relative";
       if (!PREVIEW) {
-        card.style.position = "relative";
         card.insertAdjacentHTML("beforeend",
           `<a class="edit-corner" href="editor.html?edit=${encodeURIComponent(name)}" tabindex="-1" title="Edit in the editor" aria-label="Edit ${esc(name)}">✎</a>`);
       }
@@ -831,6 +832,7 @@
   const onScroll = () => { toTop.hidden = window.scrollY < 800; };
   window.addEventListener("scroll", onScroll, { passive: true });
   toTop.addEventListener("click", () => window.scrollTo({ top: 0, behavior: "smooth" }));
+  document.addEventListener("click", e => { if (e.target.closest(".card-top")) window.scrollTo({ top: 0, behavior: "smooth" }); });
   onScroll();
 
   requestAnimationFrame(() => requestAnimationFrame(() => document.documentElement.classList.remove("preload")));

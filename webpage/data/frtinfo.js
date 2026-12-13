@@ -2189,7 +2189,7 @@ window.FRTINFO = {
       "status": "dev",
       "added": "2026-08-10",
       "type": ["pcc"],
-      "caliber": ["4.6×30mm"],
+      "caliber": ["4.6x30"],
       "items": [
         {
           "text": "3 position FRT in development by Dark Star Defense.",

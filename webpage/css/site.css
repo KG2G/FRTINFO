@@ -365,6 +365,26 @@ main { max-width: 1400px; margin: 0 auto; padding: 18px 20px 40px; }
   border-radius: 6px 0 var(--radius) 0;
 }
 .edit-corner:hover { opacity: 0.8; text-decoration: none; }
+/* Small "↑ Top" next to the date in each card's header. */
+.card-top {
+  padding: 0 7px;
+  font: inherit;
+  font-size: 0.72rem;
+  font-weight: 400;
+  color: var(--fg-soft);
+  background: transparent;
+  border: 1px solid transparent;
+  border-radius: 999px;
+  cursor: pointer;
+  opacity: 0.7;
+}
+.card-top:hover { opacity: 1; color: var(--accent-blue); border-color: var(--border); }
+/* Like the "#": only shows while the card is hovered (always shown on touch screens, which can't hover). */
+.card-top { opacity: 0; transition: opacity 0.15s; }
+.platform:hover .card-top, .card-top:focus-visible { opacity: 0.7; }
+.platform .card-top:hover { opacity: 1; }
+@media (hover: none) { .card-top { opacity: 0.7; } }
+
 
 .platform-title .meta { display: inline-flex; align-items: center; gap: 8px; margin-left: auto; font-size: 0.75rem; font-weight: 500; }
 .platform-title .added { color: var(--fg-soft); }
