@@ -561,7 +561,7 @@ window.FRTINFO = {
       "status": "released",
       "added": "2026-01-30",
       "type": ["rifle", "pcc"],
-      "caliber": ["5.56/.223", ".300 BLK", "9mm", ".308", "7.62x39", ".277 FURY"],
+      "caliber": ["5.56/.223", ".300 BLK", "9mm", ".308", "7.62x39", ".277 Fury"],
       "items": [
         {
           "text": "There is a trip bar you can install in the upper which allows usage of a Rarebreed.",

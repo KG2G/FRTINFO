@@ -332,7 +332,8 @@
     const m = /^\.?(\d{2,3})\s*([a-z][a-z ]*)$/i.exec(c);                        // 45acp / 300 blk -> .45 ACP / .300 BLK
     if (m && !/^(ga|mm)$/i.test(m[2].trim())) {
       const word = m[2].trim();
-      c = `.${m[1]} ${word.length <= 4 ? word.toUpperCase() : word.replace(/\b\w/g, ch => ch.toUpperCase())}`;
+      // Short abbreviations in capitals (ACP, BLK, WMR, SIG), names in title case (Legend, Fury).
+      c = `.${m[1]} ${(word.length <= 3 && !/^(mag|win|rem)$/i.test(word)) || /^socom$/i.test(word) ? word.toUpperCase() : word.replace(/\b\w/g, ch => ch.toUpperCase())}`;
     }
     return c;
   };
@@ -734,6 +735,21 @@
   const loadError = $("load-error");
   $("btn-load").addEventListener("click", () => { loadError.hidden = true; loadDialog.showModal(); });
   $("btn-close-load").addEventListener("click", () => loadDialog.close());
+
+  // Clicking outside a dialog (on the dimmed background) closes it, like its Close button.
+  // Only when the press also started outside, so dragging to select text inside doesn't close it.
+  document.querySelectorAll("dialog").forEach(dlg => {
+    const outside = e => {
+      const r = dlg.getBoundingClientRect();
+      return e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom;
+    };
+    let downOutside = false;
+    dlg.addEventListener("pointerdown", e => { downOutside = e.target === dlg && outside(e); });
+    dlg.addEventListener("click", e => {
+      if (downOutside && e.target === dlg && outside(e)) dlg.close();
+      downOutside = false;
+    });
+  });
   const loadText = text => {
     try {
       const obj = parseFile(text);
