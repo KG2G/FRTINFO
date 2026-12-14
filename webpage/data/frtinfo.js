@@ -2033,6 +2033,7 @@ window.FRTINFO = {
     {
       "name": "VZ58",
       "status": "dev",
+      "hidden": true,
       "added": "2026-01-10",
       "type": ["rifle"],
       "caliber": ["7.62x39"],
