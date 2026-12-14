@@ -2288,7 +2288,7 @@ window.FRTINFO = {
       ]
     },
     {
-      "name": "S&W Bodyguard",
+      "name": "S&W Bodyguard 2.0",
       "status": "dev",
       "added": "2026-12-08",
       "type": ["pistol"],
