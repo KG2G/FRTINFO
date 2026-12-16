@@ -2274,15 +2274,16 @@ window.FRTINFO = {
     },
     {
       "name": "Taurus TXM",
-      "status": "dev",
+      "status": "released",
       "added": "2026-11-26",
       "type": ["pistol"],
       "caliber": ["5.7x28", ".22 WMR"],
       "items": [
         {
-          "text": "In development by excess_arms on IG",
+          "text": "Developed by excess_arms",
           "links": [
-            {"kind": "video", "label": "Show Footage", "url": "https://kg2g.github.io/FRTINFO/Footage/txmFRT.mp4"}
+            {"kind": "video", "label": "Show Footage", "url": "https://kg2g.github.io/FRTINFO/Footage/txmFRT.mp4"},
+            {"kind": "link", "label": "Show Product Link", "url": "https://excessarms.com/rapid-disconnector-for-taurus-txm/"}
           ]
         }
       ]
