@@ -1754,7 +1754,7 @@ window.FRTINFO = {
         },
         {
           "added": "2026-12-16",
-          "text": "Complete kit eleased by smokeyprints2a",
+          "text": "Complete kit released by smokeyprints2a",
           "links": [
             {"kind": "video", "label": "Show Footage", "url": "https://kg2g.github.io/FRTINFO/Footage/TaurusRPCsmokeypoint2a.webm"},
             {"kind": "link", "label": "Show Product Link", "url": "https://smokeypoint2a.com/?product=taurus-rpc-active-trigger-reset"}
