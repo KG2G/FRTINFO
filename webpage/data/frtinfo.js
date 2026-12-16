@@ -1751,6 +1751,14 @@ window.FRTINFO = {
             {"kind": "video", "label": "Show Footage", "url": "https://kg2g.github.io/FRTINFO/Footage/taurusrpc.mp4"},
             {"kind": "link", "label": "Show Product Link", "url": "https://duality-arms.com/taurus-rcp-trip/"}
           ]
+        },
+        {
+          "added": "2026-12-16",
+          "text": "Complete kit eleased by smokeyprints2a",
+          "links": [
+            {"kind": "video", "label": "Show Footage", "url": "https://kg2g.github.io/FRTINFO/Footage/TaurusRPCsmokeypoint2a.webm"},
+            {"kind": "link", "label": "Show Product Link", "url": "https://smokeypoint2a.com/?product=taurus-rpc-active-trigger-reset"}
+          ]
         }
       ]
     },
