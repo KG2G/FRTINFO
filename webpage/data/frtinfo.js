@@ -714,7 +714,7 @@ window.FRTINFO = {
         },
         {
           "added": "2026-12-16",
-          "text": "Selectable, 3 position version called \"The Flipper\"",
+          "text": "Selectable version called \"The Flipper\"",
           "links": [
             {
               "kind": "vendors",
