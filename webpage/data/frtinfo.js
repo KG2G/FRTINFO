@@ -603,9 +603,10 @@ window.FRTINFO = {
       "added": "2026-01-10",
       "type": ["pistol"],
       "caliber": [".22 LR"],
+      "notes": ["Accessories exist that allows for suppressors usage, slower RPM, metal striker housings and more."],
       "items": [
         {
-          "text": "Available from several vendors. Accessories exist that allows for suppressors usage, slower RPM, metal striker housings and more.",
+          "text": "Available from several vendors.",
           "links": [
             {"kind": "video", "label": "Show Footage by @ROCCBESHOOTING on YT", "url": "https://kg2g.github.io/FRTINFO/Footage/TX22FRT.mp4"},
             {
