@@ -635,9 +635,10 @@ window.FRTINFO = {
       "added": "2026-01-10",
       "type": ["pistol"],
       "caliber": ["9mm", ".40", ".45 ACP", "10mm"],
+      "notes": ["Requires either cutting the stock connector or replacing the connector with a ghost 3.5 connector. There is also a separate 3d printed housing called the section 8 housing which allows for easier FRT resetting. Heavy weight (~22lb) recoil spring is recommended and filing of the trip may be required for optimum operation."],
       "items": [
         {
-          "text": "Requires either cutting the stock connector or replacing the connector with a ghost 3.5 connector. There is also a separate 3d printed housing called the section 8 housing which allows for easier FRT resetting. Heavy weight (~22lb) recoil spring is recommended and filing of the trip may be required for optimum operation.",
+          "text": "Original and most ubiquitous design",
           "links": [
             {"kind": "video", "label": "Show Footage by @FPS Kenny on YT", "url": "https://kg2g.github.io/FRTINFO/Footage/GlockFRT.mp4"},
             {
@@ -709,6 +710,21 @@ window.FRTINFO = {
           "text": "Metal 2 position version is available. Smith &amp; Wesson M&amp;P 1 &amp; 2.0 / compatible with all calibers except 22LR.",
           "links": [
             {"kind": "link", "label": "Show Product Link", "url": "https://810velocity.com/product-category/mp"}
+          ]
+        },
+        {
+          "added": "2026-12-16",
+          "text": "Selectable, 3 position version called \"The Flipper\"",
+          "links": [
+            {
+              "kind": "vendors",
+              "label": "Recommended Vendors",
+              "vendors": [
+                {"label": "Polypew", "url": "https://www.polypew.com/product/mp-m2-0-flipper-v1-0/"},
+                {"label": "ARTakedowntool", "url": "https://www.artakedowntool.com/products/mp-2-0-flipper-3-position-assisted-reset-backplate"}
+              ]
+            },
+            {"kind": "youtube", "label": "Show Footage", "url": "https://youtu.be/AFJZ0ZtI7x8"}
           ]
         }
       ]
