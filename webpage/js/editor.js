@@ -454,7 +454,7 @@
         </span>
       </div>
       <textarea data-i="text" rows="2" placeholder="${it.title !== undefined ? "Optional text under the sub-heading" : "Bullet text"}">${esc(it.text || "")}</textarea>
-      <div class="links">${(it.links || []).map((l, j) => linkForm(l, j)).join("")}</div>
+      <div class="links">${(it.links || []).map((l, j, all) => linkForm(l, j, all.length)).join("")}</div>
       <div class="item-tools">
         <button type="button" class="ed-btn sm" data-act="add-link">+ Link / footage</button>
         ${depth < 2 ? '<button type="button" class="ed-btn sm" data-act="add-sub">+ Sub-bullet</button>' : ""}
@@ -464,7 +464,7 @@
 
   const vendorLines = l => (l.vendors || []).map(v => (v.label && v.label !== host(v.url) ? `${v.label} | ${v.url}` : v.url)).join("\n");
 
-  const linkForm = (l, j) => `
+  const linkForm = (l, j, n) => `
     <div class="link" data-j="${j}">
       <select data-l="kind" aria-label="Kind">${Object.entries(KINDS).map(([k, v]) => `<option value="${k}"${l.kind === k ? " selected" : ""}>${v.label}</option>`).join("")}</select>
       <input data-l="label" value="${esc(l.label || "")}" placeholder="${esc(KINDS[l.kind].def)}" aria-label="Button text">
@@ -472,7 +472,11 @@
         ? `<textarea data-l="vendors" rows="3" placeholder="One per line: https://shop.com   or   name | https://shop.com">${esc(vendorLines(l))}</textarea>`
         : `<input data-l="url" value="${esc(l.url || "")}" placeholder="${esc(KINDS[l.kind].ph)}" aria-label="Address">`}
       ${l.kind !== "vendors" && isUrl(l.url) ? `<a class="test-link" href="${esc(l.url)}" target="_blank" rel="noopener" title="Open to check">↗</a>` : ""}
-      <button type="button" class="ed-btn sm danger" data-act="link-del" title="Remove">✕</button>
+      <span class="row-tools">
+        <button type="button" class="ed-btn sm" data-act="link-up" title="Move this button up (earlier on the page)"${j === 0 ? " disabled" : ""}>↑</button>
+        <button type="button" class="ed-btn sm" data-act="link-down" title="Move this button down (later on the page)"${j === n - 1 ? " disabled" : ""}>↓</button>
+        <button type="button" class="ed-btn sm danger" data-act="link-del" title="Remove">✕</button>
+      </span>
     </div>`;
 
   // Find an item object from its path ("2.0.1").
@@ -645,6 +649,8 @@
     } else if (act === "add-sub") {
       const it = itemAt(path);
       (it.items = it.items || []).push({ text: "", links: [] });
+    } else if (act === "link-up" || act === "link-down") {
+      move(itemAt(path).links, Number(b.closest(".link").dataset.j), act === "link-up" ? -1 : 1);
     } else if (act === "link-del") {
       const it = itemAt(path);
       it.links.splice(Number(b.closest(".link").dataset.j), 1);
