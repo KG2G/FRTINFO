@@ -682,7 +682,7 @@ window.FRTINFO = {
       "status": "released",
       "added": "2026-01-29",
       "type": ["pistol"],
-      "caliber": ["9mm", ".40", ".45 ACP"],
+      "caliber": ["9mm", ".40", ".45 ACP", "10mm"],
       "items": [
         {
           "text": "Designed by Freedom Finger Triggers",
@@ -735,7 +735,7 @@ window.FRTINFO = {
       "status": "released",
       "added": "2026-01-10",
       "type": ["pistol"],
-      "caliber": [".45 ACP", "9mm", "10mm"],
+      "caliber": [".45 ACP", "9mm", "10mm", ".40"],
       "notes": ["Requires a Marvel Cut in the slide."],
       "items": [
         {
@@ -817,7 +817,6 @@ window.FRTINFO = {
       "caliber": ["5.7x28"],
       "items": [
         {
-          "text": "A few places for purchase.",
           "links": [
             {"kind": "youtube", "label": "Show Footage", "url": "https://youtu.be/_66PwRNOsiU"},
             {
@@ -979,8 +978,8 @@ window.FRTINFO = {
       "name": "PSA JAKL platform",
       "status": "released",
       "added": "2026-01-10",
-      "type": ["rifle"],
-      "caliber": ["5.56/.223", ".300 BLK", "7.62x39"],
+      "type": ["rifle", "pcc"],
+      "caliber": ["5.56/.223", ".300 BLK", "7.62x39", "9mm"],
       "items": [
         {
           "text": "Trip released by ASDesigns, works with super safeties, ARC Fire, Atrius and cassette style FRTs.",
@@ -1358,7 +1357,7 @@ window.FRTINFO = {
       "status": "released",
       "added": "2026-01-30",
       "type": ["pcc"],
-      "caliber": [".45 ACP", "9mm"],
+      "caliber": [".45 ACP", "9mm", ".40"],
       "items": [
         {
           "text": "Separate 3D printed trigger pack by gdi-3d that allows for super safety usage.",
@@ -1423,7 +1422,7 @@ window.FRTINFO = {
       "status": "released",
       "added": "2026-01-30",
       "type": ["pcc"],
-      "caliber": ["9mm", ".40", ".45 ACP"],
+      "caliber": ["9mm"],
       "items": [
         {
           "text": "Available now by brellosolutions.us, requires modification of the bolt.",
@@ -1622,7 +1621,7 @@ window.FRTINFO = {
       "status": "released",
       "added": "2026-01-10",
       "type": ["pistol"],
-      "caliber": ["9mm", ".45 ACP"],
+      "caliber": ["9mm"],
       "items": [
         {
           "text": "Texas Triggers's solution is released",
@@ -1665,7 +1664,7 @@ window.FRTINFO = {
       "status": "released",
       "added": "2026-08-11",
       "type": ["pistol"],
-      "caliber": ["9mm", ".45 ACP"],
+      "caliber": ["9mm"],
       "items": [
         {
           "text": "Released by Advanced Reset Tech",
@@ -1737,7 +1736,7 @@ window.FRTINFO = {
       "status": "released",
       "added": "2026-05-28",
       "type": ["rifle"],
-      "caliber": ["7.62x39", "5.56/.223", ".308"],
+      "caliber": ["7.62x39", "5.56/.223"],
       "items": [
         {
           "text": "2 Position FRT by Karmic Tactical called \"Galil ACE SST\".",
