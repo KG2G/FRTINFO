@@ -2358,6 +2358,21 @@ window.FRTINFO = {
           ]
         }
       ]
+    },
+    {
+      "name": "GSG MP40",
+      "status": "dev",
+      "added": "2026-12-17",
+      "type": ["pcc"],
+      "caliber": ["9mm"],
+      "items": [
+        {
+          "text": "In development by Big-Development7889 on reddit.com",
+          "links": [
+            {"kind": "video", "label": "Show Footage", "url": "https://kg2g.github.io/FRTINFO/Footage/gsgmp40frt.mp4"}
+          ]
+        }
+      ]
     }
   ]
 };
