@@ -736,9 +736,9 @@ window.FRTINFO = {
       "added": "2026-01-10",
       "type": ["pistol"],
       "caliber": [".45 ACP", "9mm", "10mm"],
+      "notes": ["Requires a Marvel Cut in the slide."],
       "items": [
         {
-          "text": "Requires a Marvel Cut in the slide.",
           "links": [
             {"kind": "youtube", "label": "Show Footage", "url": "https://youtu.be/gHXZmIvIJPI"},
             {
