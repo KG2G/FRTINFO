@@ -1972,7 +1972,8 @@ window.FRTINFO = {
           "text": "Dark Star Defense is working on a slip trip solution as well.",
           "links": [
             {"kind": "link", "label": "Show Product Link", "url": "https://www.darkstardefense.us/products/brn-180-trip-for-frt"}
-          ]
+          ],
+          "hidden": true
         }
       ]
     },
