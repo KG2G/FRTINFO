@@ -45,7 +45,7 @@ window.FRTINFO = {
       "added": "2026-01-10",
       "type": ["rifle"],
       "caliber": ["5.56/.223", ".300 BLK", "9mm", ".22 LR", ".40", ".45 ACP", "10mm", "5.7x28", "7.62x39", "5.45x39", "6.5 Grendel", "6.8 SPC", ".224 Valkyrie", ".350 Legend", ".450 Bushmaster", ".458 SOCOM", ".50 Beowulf"],
-      "notes": ["Many .223/5.56 set ups would need a H2/3 buffer to prevent bolt bounce", "AR9 builds should refer to <a href=\"https://blowback9.wordpress.com/\">Blowback9</a> for more information.", "AR22 builds should refer to <a href=\"https://borebuddy.com/\">Borebuddy</a> for more information.", "Cassette Style FRTs also have milspec selector options from <a href=\"https://datummachine.com/product-category/safety-selectors/forced-reset-safety-selectors/\">Datum Machine Works</a>"],
+      "notes": ["Many .223/5.56 set ups would need a H2/3 buffer to prevent bolt bounce", "AR9 builds should refer to <a href=\"https://blowback9.wordpress.com/\">Blowback9</a> for more information.", "AR22 builds should refer to <a href=\"https://borebuddy.com/\">Borebuddy</a> for more information.", "Cassette Style FRTs also have milspec selector options from <a href=\"https://datummachine.com/product-category/safety-selectors/forced-reset-safety-selectors/\">Datum Machine Works</a>", "<a href=\"https://github.com/KG2G/FRTINFO/blob/main/Images/high-shelf-vs-low-shelf-vs-m-16-cut-lowers-v0-5m2y7pdf5yjf1.webp?raw=true\">Reference image to AR-15 shelf types</a>", "<a href=\"https://old.reddit.com/r/ar15/comments/13672zw/m16_pocket/jin9siw/\">Reference chart to manufactures relative to shelf types</a>"],
       "items": [
         {
           "title": "Super Safety",
