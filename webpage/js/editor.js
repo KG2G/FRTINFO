@@ -679,10 +679,10 @@
     if (e.source === frame.contentWindow && e.data?.type === "frtinfo-preview-ready") {
       frame.contentWindow.postMessage({ type: "frtinfo-preview", data: { platforms: data.platforms.map(tidyPlatform) }, focus: current?.name?.trim() }, "*");
     }
-    // "#" clicked in the preview: open that platform here.
+    // Card (or its "#") clicked in the preview: open that platform here.
     if (e.source === frame.contentWindow && e.data?.type === "frtinfo-edit") {
       const p = data.platforms.find(x => (x.name || "").trim() === String(e.data.name || "").trim());
-      if (!p) return;
+      if (!p || p === current) return;   // already open: leave the form where it is
       if (window.innerWidth <= 1100) setPreview(false);   // small screens: preview covers the form
       select(p);
       $("list").querySelector(".list-row.is-current")?.scrollIntoView({ block: "nearest" });

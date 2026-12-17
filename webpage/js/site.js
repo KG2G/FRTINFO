@@ -319,6 +319,17 @@
   $("expand-all").addEventListener("click", () => setAll(false));
   if (store.get("frtinfo-view") === "compact") cards.forEach(c => setCollapsed(c, true));
 
+  // Inside the editor's preview: clicking a card (anywhere that isn't a button, link or
+  // player) opens that platform in the editor. Dragging to select text doesn't count.
+  if (PREVIEW) {
+    document.addEventListener("click", e => {
+      const card = e.target.closest(".platform");
+      if (!card || e.target.closest("a, button, input, select, textarea, summary, video, audio, iframe, label, abbr")) return;
+      if (String(window.getSelection?.() || "").trim()) return;
+      window.parent.postMessage({ type: "frtinfo-edit", name: card.querySelector(".platform-title .name").textContent }, "*");
+    });
+  }
+
   // "#" next to a title copies a direct link.
   document.addEventListener("click", async e => {
     const a = e.target.closest(".platform-title .anchor");
