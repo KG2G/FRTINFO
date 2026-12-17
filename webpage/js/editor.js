@@ -72,7 +72,8 @@
  *
  * Optional: "title" on an item makes a bold sub-heading (like AR-15 "Super Safety"),
  * "added": "YYYY-MM-DD" on a top-level item marks a product added later (NEW badge + What's new),
- * "items" inside an item makes sub-bullets, "hidden": true on a platform hides it.
+ * "items" inside an item makes sub-bullets, "hidden": true on a platform or a bullet hides it
+ * (a hidden product heading hides its sub-bullets too).
  * Text may contain simple links: <a href="https://...">name</a>
  * Watch the commas: every entry in a list except the last one ends with a comma.
  */
@@ -110,6 +111,7 @@
     if (links.length) o.links = links;
     const items = (it.items || []).map(tidyItem).filter(x => Object.keys(x).length);
     if (items.length) o.items = items;
+    if (it.hidden && Object.keys(o).length) o.hidden = true;   // kept in the file, not shown on the page
     // Date a product was added to an existing platform (top-level bullets/headings only).
     if (/^\d{4}-\d{2}-\d{2}$/.test(it.added || "") && Object.keys(o).length) {
       const { title, ...rest } = o;
@@ -438,7 +440,7 @@
   };
 
   const itemForm = (it, path, depth) => `
-    <div class="item${it.note ? " is-note" : ""}${it.title !== undefined ? " is-heading" : ""}" data-path="${path}">
+    <div class="item${it.note ? " is-note" : ""}${it.hidden ? " is-hidden" : ""}${it.title !== undefined ? " is-heading" : ""}" data-path="${path}">
       <div class="item-head">
         <span class="item-num">${path.split(".").map(n => Number(n) + 1).join(".")}</span>
         ${it.title !== undefined ? `<span class="kind-tag">Product heading</span><input class="title-input" data-i="title" value="${esc(it.title)}" placeholder="Product / option name, e.g. CAMSET 3P-15">` : ""}
@@ -446,6 +448,7 @@
           ? '<button type="button" class="ed-btn sm" data-act="to-bullet" title="Turn this heading back into a normal bullet">Make normal bullet</button>'
           : '<button type="button" class="ed-btn sm" data-act="to-heading" title="Turn this bullet into a bold product heading (its text becomes the name)">Make heading</button>') : ""}
         <label class="check small"><input type="checkbox" data-i="note"${it.note ? " checked" : ""}> In-development note</label>
+        <label class="check small" title="Keep this bullet${it.title !== undefined ? " (and everything under it)" : ""} in the file but don't show it on the page"><input type="checkbox" data-i="hidden"${it.hidden ? " checked" : ""}> Hidden</label>
         ${depth === 0 ? `<label class="check small" title="When this was added. Products newer than the platform show a NEW badge and appear in What's new. Leave empty for older entries."><span>Added</span><input type="date" class="item-date" data-i="added" value="${esc(it.added || "")}"></label>` : ""}
         <span class="row-tools">
           <button type="button" class="ed-btn sm" data-act="item-up" title="Move up">↑</button>
@@ -502,6 +505,7 @@
     } else if (t.dataset.i) {
       const it = itemAt(t.closest(".item").dataset.path);
       if (t.dataset.i === "note") { it.note = t.checked; t.closest(".item").classList.toggle("is-note", t.checked); }
+      else if (t.dataset.i === "hidden") { it.hidden = t.checked; t.closest(".item").classList.toggle("is-hidden", t.checked); }
       else it[t.dataset.i] = t.value;
     } else if (t.dataset.l) {
       const it = itemAt(t.closest(".item").dataset.path);

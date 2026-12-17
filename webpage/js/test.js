@@ -130,24 +130,26 @@
   const addedAttrs = it => (/^\d{4}-\d{2}-\d{2}$/.test(it.added || "")
     ? ` data-item-added="${esc(it.added)}" data-item-name="${esc(shortName(it))}"` : "");
 
+  const shown = items => (items || []).filter(x => x && !x.hidden);   // "hidden": true = keep in file, don't show
+
   const itemHtml = (it, title, top = false) => {
     const text = safeHtml(it.text || "");
     const btns = buttonsHtml(it.links, title);
     const inner = text + (text && btns ? "<br>" : "") + btns;
-    const sub = it.items && it.items.length ? `<ul>${it.items.map(x => itemHtml(x, title)).join("")}</ul>` : "";
+    const sub = shown(it.items).length ? `<ul>${shown(it.items).map(x => itemHtml(x, title)).join("")}</ul>` : "";
     return `<li${top ? addedAttrs(it) : ""}>${it.note ? `<span class="note">${inner}</span>` : inner}${sub}</li>`;
   };
 
   const bodyHtml = (items, title) => {
     let html = "", pending = [];
     const flush = () => { if (pending.length) html += `<ul>${pending.map(x => itemHtml(x, title, true)).join("")}</ul>`; pending = []; };
-    (items || []).forEach(it => {
+    shown(items).forEach(it => {
       if (!it.title) { pending.push(it); return; }
       flush();
       html += `<b${addedAttrs(it)}>- ${esc(it.title)}</b>`;
       if (it.links && it.links.length) html += `<ul class="links-only"><li style="list-style: none;">${buttonsHtml(it.links, title)}</li></ul>`;
       if (it.text) html += `<div class="group-text">${safeHtml(it.text)}</div>`;
-      if (it.items && it.items.length) html += `<ul>${it.items.map(x => itemHtml(x, title)).join("")}</ul>`;
+      if (shown(it.items).length) html += `<ul>${shown(it.items).map(x => itemHtml(x, title)).join("")}</ul>`;
     });
     flush();
     return html;

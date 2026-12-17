@@ -33,7 +33,8 @@
  *
  * Optional: "title" on an item makes a bold sub-heading (like AR-15 "Super Safety"),
  * "added": "YYYY-MM-DD" on a top-level item marks a product added later (NEW badge + What's new),
- * "items" inside an item makes sub-bullets, "hidden": true on a platform hides it.
+ * "items" inside an item makes sub-bullets, "hidden": true on a platform or a bullet hides it
+ * (a hidden product heading hides its sub-bullets too).
  * Text may contain simple links: <a href="https://...">name</a>
  * Watch the commas: every entry in a list except the last one ends with a comma.
  */
