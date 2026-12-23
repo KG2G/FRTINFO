@@ -2300,7 +2300,12 @@ window.FRTINFO = {
       "type": ["pcc"],
       "caliber": ["9mm"],
       "items": [
-        {"text": "In development by Advanced Reset Tech"}
+        {
+          "text": "In development by Advanced Reset Tech",
+          "links": [
+            {"kind": "image", "label": "Show Image", "url": "https://kg2g.github.io/FRTINFO/Images/artuzi.png"}
+          ]
+        }
       ]
     },
     {
