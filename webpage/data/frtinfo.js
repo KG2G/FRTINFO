@@ -2141,7 +2141,12 @@ window.FRTINFO = {
       "type": ["pcc"],
       "caliber": ["9mm"],
       "items": [
-        {"text": "In development by Duality Arms Co, 3 position."}
+        {
+          "text": "In development by Duality Arms Co, 3 position.",
+          "links": [
+            {"kind": "video", "label": "Show Footage", "url": "https://kg2g.github.io/FRTINFO/Footage/dualitypmxfrt.mp4"}
+          ]
+        }
       ]
     },
     {
