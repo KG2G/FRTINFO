@@ -802,7 +802,7 @@ window.FRTINFO = {
           ]
         },
         {
-          "text": "Advanced Reset Tech releases their version for the platform",
+          "text": "Advanced Reset Tech released their version for the platform",
           "links": [
             {"kind": "video", "label": "Show Footage", "url": "https://kg2g.github.io/FRTINFO/Footage/canikfrtadvancedresettech.mp4"},
             {"kind": "link", "label": "Show Product Link", "url": "https://advancedresettech.com/"}
