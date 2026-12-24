@@ -2290,7 +2290,13 @@ window.FRTINFO = {
       "type": ["lmg"],
       "caliber": [".30-06"],
       "items": [
-        {"text": "In development by reddit user @SonOfDirtFarmer"}
+        {
+          "text": "In development by reddit user @SonOfDirtFarmer",
+          "links": [
+            {"kind": "image", "label": "Show Image", "url": "https://kg2g.github.io/FRTINFO/Images/BARFRT.jpeg"},
+            {"kind": "link", "label": "Show Content Link", "url": "https://old.reddit.com/r/gunsmithing/comments/1xi56yx/bar_frt/"}
+          ]
+        }
       ]
     },
     {
