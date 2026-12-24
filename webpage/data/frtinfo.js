@@ -718,6 +718,7 @@ window.FRTINFO = {
           "added": "2026-12-16",
           "text": "Selectable version called \"The Flipper\"",
           "links": [
+            {"kind": "youtube", "label": "Show Footage", "url": "https://youtu.be/AFJZ0ZtI7x8"},
             {
               "kind": "vendors",
               "label": "Recommended Vendors",
@@ -725,8 +726,7 @@ window.FRTINFO = {
                 {"label": "Polypew", "url": "https://www.polypew.com/product/mp-m2-0-flipper-v1-0/"},
                 {"label": "ARTakedowntool", "url": "https://www.artakedowntool.com/products/mp-2-0-flipper-3-position-assisted-reset-backplate"}
               ]
-            },
-            {"kind": "youtube", "label": "Show Footage", "url": "https://youtu.be/AFJZ0ZtI7x8"}
+            }
           ]
         }
       ]
