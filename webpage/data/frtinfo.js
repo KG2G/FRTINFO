@@ -472,7 +472,8 @@ window.FRTINFO = {
           "links": [
             {"kind": "video", "label": "Show Footage by @pembie000ind on x.com", "url": "https://kg2g.github.io/FRTINFO/Footage/PEMBIEMP5.mp4"},
             {"kind": "link", "label": "Show Product Link", "url": "https://pembletonandsons.com/products/pembie-5"}
-          ]
+          ],
+          "hidden": true
         },
         {
           "text": "ASDesigns is also working on a drop in cassette variant called the ARHK that works in standard MP5 and other similar HK lowers.",
