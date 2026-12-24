@@ -2161,7 +2161,8 @@ window.FRTINFO = {
           "links": [
             {"kind": "video", "label": "Show Footage", "url": "https://kg2g.github.io/FRTINFO/Footage/TEC9FRT1.mp4"},
             {"kind": "video", "label": "Show Footage", "url": "https://kg2g.github.io/FRTINFO/Footage/TEC9FRT2.mp4"}
-          ]
+          ],
+          "hidden": true
         },
         {
           "text": "In development by Advanced Reset Tech",
