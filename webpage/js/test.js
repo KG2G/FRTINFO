@@ -33,7 +33,7 @@
   // Glossary. `match` finds the term in the text (first use per card gets a tooltip).
   const GLOSSARY = [
     { term: "FRT", match: /\bFRTs?\b/, def: "Forced reset trigger. Uses the gun's cycling action to push the trigger forward (reset) after each shot. You still pull the trigger for every shot." },
-    { term: "Super safety", match: /\bsuper safet(?:y|ies)\b/i, def: "A 3-position AR-15 safety (safe / semi / forced reset), originally by Hoffman Tactical. Adds forced reset through the selector instead of a full trigger pack." },
+    { term: "Super safety", match: /\bsuper safet(?:y|ies)\b/i, def: "A 3-position AR-15 safety (safe / semi / forced reset), originally by Hoffman Tactical. It's a push-button safety, not a traditional lever-style selector. Adds forced reset through the safety instead of a full trigger pack." },
     { term: "Trip", match: /\btrips?\b/i, def: "The part the bolt carrier pushes on to force the trigger to reset. Many platforms need one added to work with an FRT." },
     { term: "Cassette", match: /\bcassette\b/i, def: "A self-contained trigger unit that drops into the lower as one piece." },
     { term: "Drop in", match: /\bdrop[- ]in\b/i, def: "Installs without permanently modifying the gun (no cutting or drilling)." },
