@@ -19,7 +19,7 @@
         <a class="ed-btn" id="up-images" target="_blank" rel="noopener" hidden title="Opens GitHub's upload page for the Images folder">Upload image ↗</a>
         <button type="button" class="ed-btn" id="btn-preview" aria-pressed="true">Preview</button>
         <button type="button" class="ed-btn" id="btn-load">Load…</button>
-        <button type="button" class="ed-btn primary" id="btn-save">Save to GitHub…</button>
+        <button type="button" class="ed-btn primary" id="btn-save" title="Copies the file and opens GitHub's editor for it">Save to GitHub</button>
       </div>
     </div>
   </header>
@@ -50,12 +50,12 @@
   <!-- Save dialog -->
   <dialog id="save-dialog">
     <h2>Save to GitHub</h2>
-    <ol>
-      <li><button type="button" class="ed-btn primary" id="btn-copy">Copy file</button> (or <button type="button" class="ed-btn" id="btn-download">Download</button>)</li>
-      <li>Open <span id="gh-link">the file <code>webpage/data/frtinfo.js</code> in your repository on GitHub</span>, then click the <b>pencil</b> (Edit).</li>
-      <li>Click into the text, press <kbd>Ctrl</kbd>+<kbd>A</kbd> then <kbd>Ctrl</kbd>+<kbd>V</kbd> to replace everything.</li>
-      <li>Click <b>Commit changes</b>. The site updates within a minute or two.</li>
-    </ol>
+    <p id="save-status"></p>
+    <p class="save-again">
+      <a id="gh-link" class="ed-btn" target="_blank" rel="noopener" hidden>Open GitHub's editor</a>
+      <button type="button" class="ed-btn" id="btn-copy">Copy file</button>
+      <button type="button" class="ed-btn" id="btn-download">Download file</button>
+    </p>
     <p class="hint">New video or picture? Click <b>Upload footage</b> or <b>Upload image</b> at the top, drag the file in and commit. Then choose <b>Video file</b> or <b>Image</b> on a bullet and type just its file name (e.g. <code>GlockFRT.mp4</code>).</p>
     <div class="dialog-actions"><button type="button" class="ed-btn" id="btn-close-save">Close</button></div>
   </dialog>

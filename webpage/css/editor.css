@@ -171,6 +171,8 @@ dialog h2 { margin-top: 0; font-size: 1.1rem; }
 dialog ol { padding-left: 1.2em; line-height: 2; }
 dialog textarea { width: 100%; font: 0.85rem ui-monospace, monospace; background: var(--bg-elev); color: var(--fg); border: 1px solid var(--border); border-radius: 8px; padding: 8px; }
 dialog .hint { font-size: 0.85rem; color: var(--fg-soft); }
+.save-again { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; font-size: 0.9rem; color: var(--fg-soft); }
+.save-again a.ed-btn { text-decoration: none; }
 dialog .error { color: var(--accent-red); font-weight: 600; }
 .dialog-actions { display: flex; gap: 8px; justify-content: flex-end; margin-top: 12px; flex-wrap: wrap; }
 kbd { font: 0.8em ui-monospace, monospace; padding: 1px 5px; border: 1px solid var(--border); border-radius: 4px; background: var(--bg-elev); }

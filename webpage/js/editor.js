@@ -698,12 +698,17 @@
 
   /* ---------------------------------------------------------------- save / load */
   const saveDialog = $("save-dialog");
-  $("btn-save").addEventListener("click", () => {
-    const all = data.platforms.flatMap(p => problems(p).filter(x => !/added|No bullet/.test(x)).map(x => `${p.name}: ${x}`));
-    if (all.length && !confirm(`Some things look off:\n\n• ${all.slice(0, 8).join("\n• ")}${all.length > 8 ? "\n…" : ""}\n\nSave anyway?`)) return;
-    saveDialog.showModal();
-  });
-  $("btn-close-save").addEventListener("click", () => saveDialog.close());
+  // GitHub's edit page for the data file, e.g. https://github.com/KG2G/FRTINFO/edit/main/webpage/data/frtinfo.js
+  const editUrl = () => {
+    const repo = repoPath();
+    if (!repo) return "";
+    let dir = "webpage/";   // where editor.html lives in the repository
+    if (location.hostname.endsWith(".github.io")) {
+      const parts = location.pathname.split("/").filter(Boolean).slice(1, -1);
+      dir = parts.length ? parts.join("/") + "/" : "";
+    }
+    return `https://github.com/${repo}/edit/main/${dir}data/frtinfo.js`;
+  };
   // Copy/Download = about to save on GitHub: remember it, so reloading before GitHub has
   // published the new file says "waiting" instead of "restored unsaved changes".
   const markSent = () => {
@@ -711,16 +716,44 @@
     try { if (sentText !== original) localStorage.setItem(DRAFT_KEY, JSON.stringify({ base: hash(original), text: sentText, sent: true })); } catch { /* ignore */ }
     updateStatus();
   };
-  $("btn-copy").addEventListener("click", async () => {
+  // Copy right away (before GitHub's tab takes focus, which can block the clipboard).
+  const copyFile = async () => {
     markSent();
     const text = fileText();
-    try { await navigator.clipboard.writeText(text); toast("Copied. Now paste it into the file on GitHub."); }
-    catch {
-      const ta = Object.assign(document.createElement("textarea"), { value: text });
-      document.body.append(ta); ta.select();
-      const ok = document.execCommand("copy"); ta.remove();
-      toast(ok ? "Copied. Now paste it into the file on GitHub." : "Couldn't copy here — use Download instead.");
+    const ta = Object.assign(document.createElement("textarea"), { value: text });
+    document.body.append(ta); ta.select();
+    let ok = false;
+    try { ok = document.execCommand("copy"); } catch { /* not allowed */ }
+    ta.remove();
+    if (!ok) try { await navigator.clipboard.writeText(text); ok = true; } catch { /* blocked */ }
+    return ok;
+  };
+
+  // One click: copy the file and open GitHub's editor for it (a box only if something failed).
+  $("btn-save").addEventListener("click", async () => {
+    const all = data.platforms.flatMap(p => problems(p).filter(x => !/added|No bullet/.test(x)).map(x => `${p.name}: ${x}`));
+    if (all.length && !confirm(`Some things look off:\n\n• ${all.slice(0, 8).join("\n• ")}${all.length > 8 ? "\n…" : ""}\n\nSave anyway?`)) return;
+    const copied = await copyFile();
+    const url = editUrl();
+    const link = $("gh-link");
+    link.hidden = !url;
+    if (url) link.href = url;
+    let opened = false;
+    if (url) {
+      const w = window.open(url, "_blank");   // (not "noopener": then it always returns null)
+      if (w) { w.opener = null; opened = true; }
     }
+    // Everything worked: GitHub's tab is open with the file on the clipboard, nothing more to show.
+    if (copied && opened) { toast("Copied. In GitHub: Ctrl+A, Ctrl+V, Commit changes."); return; }
+    $("save-status").textContent =
+      !copied ? "Couldn't copy the file in this browser. Click \"Download file\", open it, copy everything, and paste it into GitHub's editor."
+      : !url ? "The file is copied. Open webpage/data/frtinfo.js in the repository on GitHub and click the pencil (Edit)."
+      : "The file is copied, but your browser blocked the new tab. Click \"Open GitHub's editor\".";
+    saveDialog.showModal();
+  });
+  $("btn-close-save").addEventListener("click", () => saveDialog.close());
+  $("btn-copy").addEventListener("click", async () => {
+    toast((await copyFile()) ? "Copied. Now paste it into the file on GitHub." : "Couldn't copy here — use Download instead.");
   });
   $("btn-download").addEventListener("click", () => {
     markSent();
@@ -731,15 +764,6 @@
     a.click();
     setTimeout(() => URL.revokeObjectURL(a.href), 1000);
   });
-  // When the editor runs on the GitHub Pages site, link straight to the file's edit page.
-  if (location.hostname.endsWith(".github.io")) {
-    const owner = location.hostname.split(".")[0];
-    const parts = location.pathname.split("/").filter(Boolean);
-    const repo = parts.shift();
-    const dir = parts.slice(0, -1).join("/");
-    const url = `https://github.com/${owner}/${repo}/edit/main/${dir ? dir + "/" : ""}data/frtinfo.js`;
-    $("gh-link").innerHTML = `<a href="${esc(url)}" target="_blank" rel="noopener">the data file on GitHub</a> (opens the editor there)`;
-  }
 
   const loadDialog = $("load-dialog");
   const loadError = $("load-error");
