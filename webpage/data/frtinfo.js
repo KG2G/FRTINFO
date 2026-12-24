@@ -2276,6 +2276,7 @@ window.FRTINFO = {
     {
       "name": "PPS43",
       "status": "dev",
+      "hidden": true,
       "added": "2026-10-16",
       "type": ["pcc"],
       "caliber": ["7.62x25"],
