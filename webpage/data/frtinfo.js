@@ -2000,7 +2000,7 @@ window.FRTINFO = {
       "status": "dev",
       "added": "2026-01-10",
       "type": ["rifle"],
-      "caliber": ["5.56/.223", "7.62x39"],
+      "caliber": ["5.56/.223", "7.62x39", ".300 BLK"],
       "items": [
         {
           "text": "Nexus Firearms is working on it to allow function with the Rarebreed trigger, this is a separate lower.",
