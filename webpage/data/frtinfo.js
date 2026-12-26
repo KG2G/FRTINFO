@@ -2314,6 +2314,13 @@ window.FRTINFO = {
           "links": [
             {"kind": "image", "label": "Show Image", "url": "https://kg2g.github.io/FRTINFO/Images/artuzi.png"}
           ]
+        },
+        {
+          "added": "2026-12-26",
+          "text": "In development by @Stubbs_GunGuy on x.com",
+          "links": [
+            {"kind": "image", "label": "Show Image", "url": "https://kg2g.github.io/FRTINFO/Images/uzi2.png"}
+          ]
         }
       ]
     },
